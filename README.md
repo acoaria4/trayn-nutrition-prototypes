@@ -1,6 +1,34 @@
 # TRAYN Nutrition prototypes
 
-V1 and V2 remain preserved as independent website previews. V3 includes the separate static Slipstream showcase and the source for the public Shopify store.
+## Current release
+
+Published on 10 November 2026 as **Sites collection version 16**, after the owner authorized committing all current work and deploying the versions together. Version 16 includes the favicon correction found during the version 15 live smoke check.
+
+[Open the collection](https://trayn-nutrition-v2.diwakar-logins.chatgpt.site/) · [V6 — Find Your TRAYN](https://trayn-nutrition-v2.diwakar-logins.chatgpt.site/v6/) · [V5 — Original Slipstream A](https://trayn-nutrition-v2.diwakar-logins.chatgpt.site/v5/).
+
+V6 introduces WHEY, YEAST Protein and Radiance with matched studio-packshot lighting, product selection, scroll motion and the WHEY label reader. WHEY links to its existing store page; YEAST and Radiance remain in development. The release also publishes the current [original proof](https://trayn-nutrition-v2.diwakar-logins.chatgpt.site/v5/proof/), [A proof](https://trayn-nutrition-v2.diwakar-logins.chatgpt.site/v5/a-proof/) and [route proof](https://trayn-nutrition-v2.diwakar-logins.chatgpt.site/v5/route-proof/).
+
+All six current builds and 75 motion/proof tests passed. Assembly verified 182 local references and preserved 148 earlier collection files byte for byte. [Release receipt](v6/production/RELEASE.json). Earlier collection-version notes below are historical; versions 13 and 14 do not describe the current V5 treatment.
+
+V1 and V2 remain preserved as independent website previews. V3 includes the separate static Slipstream showcase and the source for the public Shopify store. [V4](v4/README.md) is the MORPHO-led product experience, supported by Arc’teryx and Agrumea.
+
+## Sites prototype collection
+
+The public [Sites collection](https://trayn-nutrition-v2.diwakar-logins.chatgpt.site/) contains V1–V5 and the earlier opening studies. [Open V5 — Chocolate, Every Day](https://trayn-nutrition-v2.diwakar-logins.chatgpt.site/v5/) or [V4 — Your Daily Ritual](https://trayn-nutrition-v2.diwakar-logins.chatgpt.site/v4/).
+
+V4 was published on 7 November 2026 as collection version 7. All 148 existing version, draft and compatibility files were preserved byte for byte. The GitHub Pages deployment and Shopify theme were not changed. The [V4 study](docs/website-directions/V4_STUDY_AND_DIRECTION.md) and [V5 More Nutrition reservation](docs/website-directions/V5_MORE_NUTRITION_REFERENCE.md) retain the design context.
+
+The [V5 study and proposed direction](docs/website-directions/V5_STUDY_AND_DIRECTION.md) informed the [completed V5 implementation](v5/README.md), published on 7 November 2026 as collection version 8. It uses a fiery slipstream, bold red and three original illustrations, with the approved pouch and retail facts preserved. All 167 earlier collection files remained byte-identical; only the chooser and `/v5/` were added or changed.
+
+Collection version **10** integrates the later package-to-fire proof into [V5](https://trayn-nutrition-v2.diwakar-logins.chatgpt.site/v5/) and carries one live stream through flavour, scoop, mix, the label-reader edge and closing pack. All 181 protected files, including the [independent proof](v5/proof/README.md), remained byte-identical. Build and eight geometry checks passed; browser visual review was unavailable because its permission review timed out. See the [continuous-motion record](v5/CONTINUOUS_MOTION.md).
+
+Version **11** corrects the owner-reported rectangular stream cutout by routing around measured content, and fixes inherited phone mix/closing/navigation styles. Fifteen geometry checks passed; desktop/phone browser verification and captures are in the [correction record](v5/STREAM_CLEARANCE_FIX.md).
+
+Version **12** gives the live stream authored curves through flavour, scoop, mix and closing, with short peeling flame tongues and cached surface flow. Seventeen geometry checks and bounded desktop/phone visual review passed; all 181 protected collection files remained byte-identical. [Fluid-fire implementation and captures](v5/FLUID_FIRE.md).
+
+Version **13** replaces the live brush-like raster surface with procedural gas masses, curling flames and moving forks. Flame time stays independent of scroll direction, with one draw and no geometry uploads during ambient frames. Seventeen geometry checks, renderer mock checks and bounded desktop/phone review passed. [Living-fire implementation and captures](v5/LIVING_FIRE.md).
+
+Version **14** removes the liquid-like tube and uses upward-burning flame plumes, hot cores and rising embers. The curved route positions ignition groups; complete plume bounds clear the copy. SVG and short-screen/still artwork also use flames. All 21 tests passed, with desktop/phone browser review and all 181 protected files preserved. [Fire implementation, asset and captures](v5/COMBUSTION.md).
 
 ## Current Shopify source
 
@@ -13,6 +41,8 @@ The sync is on `codex/sync-live-shopify-v3`. V1, V2, the version chooser and dep
 ## Existing preview deployment
 
 Two independent website versions and three opening studies share the existing GitHub Pages deployment.
+
+V6 is a separate YAAS-inspired study for WHEY, YEAST Protein and Radiance, now published in the Sites collection. See [local preview and verification instructions](v6/README.md). The local review remains at http://127.0.0.1:4186/v6/. GitHub Pages and Shopify were not changed by this Sites release.
 
 - [Choose a version](https://acoaria4.github.io/trayn-nutrition-prototypes/)
 - [V1 — After Dark](https://acoaria4.github.io/trayn-nutrition-prototypes/v1/), restored from commit `80ce629`.

@@ -1,0 +1,22 @@
+{
+  "publishedOn": "2026-11-10",
+  "clientTimezone": "Asia/Calcutta",
+  "ownerAuthorization": "Commit and push; No you can publish; We can commit everything and publish/deploy them.",
+  "projectId": "appgprj_6ad019fa261081918a78a062818d6585",
+  "versionNumber": 16,
+  "versionId": "appgprj_6ad019fa261081918a78a062818d6585~appgver_d417a0bc498c8191aa1d4ddf9badbede",
+  "sourceCommit": "df93aeb3aee5344f54b05b4af30c23acfcc8bb4a",
+  "deploymentId": "appgdep_6af35ea2e8dc819185a56807328ada0f",
+  "deploymentStatus": "succeeded",
+  "url": "https://trayn-nutrition-v2.diwakar-logins.chatgpt.site",
+  "audience": "public, preserved",
+  "artifactContentHash": "sha256:43cacb29950f9f5ac6edd9d24b29fcd87f3915fcbe8772812b00c2e6518e4936",
+  "updatedRoutes": ["/v4/", "/v5/", "/v6/", "/v5/proof/", "/v5/a-proof/", "/v5/route-proof/"],
+  "buildsPassed": 6,
+  "currentMotionAndProofTestsPassed": 75,
+  "protectedFilesUnchanged": 148,
+  "currentRuntimeFilesVerified": 107,
+  "localReferencesVerified": 186,
+  "supersedesVersion": 15,
+  "notes": "All current source work is committed separately to the GitHub repository. Deployment used the exact pushed Sites source and archive. Shopify and the separate GitHub Pages deployment were not changed."
+}

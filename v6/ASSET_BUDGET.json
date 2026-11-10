@@ -1,0 +1,121 @@
+{
+  "project": "TRAYN Nutrition V6 — YAAS reference",
+  "verifiedOn": "2026-11-10",
+  "status": "First local V6 ready for review; both completed paid pilots rejected and excluded; remaining allowance unspent",
+  "approvalCapCredits": 190,
+  "firstPassEstimateCredits": 80.25,
+  "maximumQuotedAllocationCredits": 186,
+  "pilot": {
+    "modelAttempts": 1,
+    "videoAttempts": 1,
+    "credits": 26.75,
+    "includedInOverallAllocation": true
+  },
+  "lines": [
+    {
+      "key": "model",
+      "model": "tripo_h3_1_multiview_to_3d",
+      "params": {
+        "count": 1,
+        "texture": true,
+        "pbr": true,
+        "texture_quality": "detailed",
+        "geometry_quality": "detailed",
+        "quad": false,
+        "face_limit": 30000
+      },
+      "firstPassCount": 3,
+      "reserveCount": 3,
+      "unitCredits": 18,
+      "plannedCredits": 54,
+      "reserveCredits": 54,
+      "maxCredits": 108
+    },
+    {
+      "key": "video",
+      "model": "kling3_0",
+      "params": {
+        "count": 1,
+        "duration": 5,
+        "mode": "pro",
+        "sound": "off",
+        "aspect_ratio": "16:9"
+      },
+      "firstPassCount": 3,
+      "reserveCount": 3,
+      "unitCredits": 8.75,
+      "plannedCredits": 26.25,
+      "reserveCredits": 26.25,
+      "maxCredits": 52.5
+    },
+    {
+      "key": "image_backup",
+      "model": "gpt_image_2_6",
+      "params": {
+        "count": 1,
+        "quality": "high",
+        "resolution": "4k",
+        "output_format": "png",
+        "aspect_ratio": "2:3"
+      },
+      "firstPassCount": 0,
+      "reserveCount": 6,
+      "unitCredits": 4.25,
+      "plannedCredits": 0,
+      "reserveCredits": 25.5,
+      "maxCredits": 25.5
+    }
+  ],
+  "source": "Higgsfield native cost preflights in this conversation; 3D get_cost:true and image/video estimate tools",
+  "generationJobsSubmittedAtQuoteTime": 0,
+  "sourceReferencesUploadedForQuotes": false,
+  "readiness": "Both pilot jobs re-quoted with confirmed uploaded media before submission. Both completed, then failed identity review. No additional paid jobs submitted.",
+  "chatgptImagegen": "Five derivatives generated: YEAST isolation; original Radiance isolation later rejected for paper/cardboard appearance; source-only WHEY model angle and film keyframe; revised Radiance metal presentation. The page uses YEAST isolation and revised Radiance metal. No Higgsfield image credits spent.",
+  "constraints": [
+    "Owner said Let us start after the 190-credit proposal and balance check; local V6 work and paid production within that cap are authorized. Pilot first; no publication.",
+    "Recheck prices with actual inputs before generation; stop before exceeding the approved cap.",
+    "Keep all original product artwork and create separate derivatives.",
+    "V7 Pioneer is reserved for later; no V7 work is included.",
+    "Publication requires separate explicit approval."
+  ],
+  "approvedOn": "2026-11-10",
+  "spentCredits": 26.75,
+  "unspentApprovalCredits": 163.25,
+  "accountBalanceAfterPilot": {
+    "verifiedOn": "2026-11-10",
+    "credits": 407.5,
+    "plan": "pro",
+    "unlimitedAvailable": false
+  },
+  "generationLedger": [
+    {
+      "purpose": "WHEY model pilot",
+      "model": "tripo_h3_1_multiview_to_3d",
+      "jobId": "a6c95e0a-1f83-4c12-b040-ef7834bbac7c",
+      "quotedCredits": 18,
+      "status": "completed",
+      "review": "rejected: box-like volume, raised letters, repeated artwork and softened fine print",
+      "promotedToProduction": false,
+      "localAsset": "assets/production/whey-pilot.glb",
+      "reviewRecord": "production/whey-pilot-review.json",
+      "sourceReferences": [
+        "a32cc014-e663-4da7-bbbb-ad1f7f8a2dcb",
+        "5f4af8a2-6ff4-4fc8-a702-30bf5309f611"
+      ]
+    },
+    {
+      "purpose": "WHEY motion pilot",
+      "model": "kling3_0",
+      "jobId": "3aebf5bd-263b-450a-a478-c4e9af533d98",
+      "quotedCredits": 8.75,
+      "status": "completed",
+      "review": "rejected: excessive yaw and artificial foil folds clip or deform printed front artwork",
+      "promotedToProduction": false,
+      "localAsset": "assets/production/whey-motion-pilot.mp4",
+      "reviewRecord": "production/whey-motion-review.json",
+      "sourceReferences": [
+        "24f9beee-27db-4c8a-8056-5039426b44f4"
+      ]
+    }
+  ]
+}

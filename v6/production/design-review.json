@@ -1,0 +1,18 @@
+{
+  "reviewedOn": "2026-11-10",
+  "staticHallmarkLint": {
+    "command": "node <hallmark>/scripts/sloplint.mjs v6/index.html --json",
+    "fails": 0,
+    "reflex": 0,
+    "warns": 6,
+    "renderTier": "Not run by sloplint: puppeteer-core unavailable. Visual review uses the existing Playwright suite instead.",
+    "advisoryDecisions": [
+      "The pause button uses a triangular play glyph made with CSS borders; this is a control icon rather than a decorative side stripe.",
+      "Small image hover transforms are deliberate user-initiated product feedback and are disabled by reduced motion. The pause control freezes the automatic Three.js movement.",
+      "The three hero controls are a product selector with one active filled state, rather than competing primary calls to action.",
+      "Column gaps vary with the WHEY, development and label layouts because their content and image proportions differ."
+    ]
+  },
+  "identity": "Original images and WHEY tables are build-verified. Generated model and film pilots rejected and excluded. No approved development-product backs or dimensions are claimed.",
+  "ownerReview": "Pending local visual review; reference-inspired craft is not established by passing automated checks."
+}

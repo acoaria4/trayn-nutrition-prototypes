@@ -1,0 +1,70 @@
+{
+  "summary": {
+    "fails": 0,
+    "reflex": 0,
+    "warns": 6,
+    "waived": 0,
+    "rejected": 0,
+    "answered": 0,
+    "dismissed": 0,
+    "notes": 0,
+    "files": 1,
+    "render": "off"
+  },
+  "findings": [
+    {
+      "gate": "3",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "v6\\src\\style.css",
+      "line": 10,
+      "evidence": "side stripe border-left: 7px solid currentColor on .motion-toggle[aria-pressed='true'] .pause-mark",
+      "fix": "Hairline all round, none, or an accent square"
+    },
+    {
+      "gate": "11",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "v6\\src\\style.css",
+      "line": 11,
+      "evidence": "image transforms on hover (.whey-art:hover img)",
+      "fix": "Imagery sits still; give the container the feedback"
+    },
+    {
+      "gate": "11",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "v6\\src\\style.css",
+      "line": 12,
+      "evidence": "image transforms on hover (.development-art:hover img)",
+      "fix": "Imagery sits still; give the container the feedback"
+    },
+    {
+      "gate": "11",
+      "grade": "WARN",
+      "tier": "reflex",
+      "file": "v6\\src\\style.css",
+      "line": 12,
+      "evidence": "image transforms on hover (.radiance-art:hover img)",
+      "fix": "Imagery sits still; give the container the feedback"
+    },
+    {
+      "gate": "F4",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "v6\\index.html",
+      "line": 40,
+      "evidence": "two filled buttons side by side in the hero: \"WHEY\" and \"YEAST\"",
+      "fix": "One filled primary per screen; the second action is outlined or a typographic link"
+    },
+    {
+      "gate": "F15",
+      "grade": "WARN",
+      "tier": "finish",
+      "file": "v6\\src\\style.css",
+      "line": 1,
+      "evidence": "5 different column gaps across multi-column sections (32px, clamp(40px,8vw,156px), clamp(44px,5vw,100px), clamp(40px,7v…",
+      "fix": "One column gap for every multi-column section"
+    }
+  ]
+}

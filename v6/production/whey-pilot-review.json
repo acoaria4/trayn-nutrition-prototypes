@@ -1,0 +1,30 @@
+{
+  "reviewedOn": "2026-11-10",
+  "model": "assets/production/whey-pilot.glb",
+  "sha256": "62f56111502dc67f80d273e631f07eae572d4679505642fa3a272b9be7b2bda0",
+  "status": "rejected-for-current-production-stage",
+  "promotedToProduction": false,
+  "technicalInspection": {
+    "bytes": 9103464,
+    "meshes": 1,
+    "triangles": 29352,
+    "vertices": 17117,
+    "boundsXYZ": [0.5552583038806915, 0.9785127341747284, 0.6324951946735382],
+    "embeddedTextureCount": 3,
+    "textureSize": [4096, 4096],
+    "runtimeErrors": []
+  },
+  "visualFindings": [
+    "The generated volume is inflated and nearly square in horizontal cross-section, reading as a boxy bag rather than the supplied slim stand-up pouch.",
+    "The logo and WHEY lettering appear as raised geometric cutouts with visible dark edges; this changes the printed package treatment.",
+    "The front artwork appears on multiple faces during rotation. Unseen printed faces are not supported by the approved source artwork.",
+    "Small lettering is softened and uneven in the rendered front and quarter views.",
+    "The 9.1 MB asset and three 4096-square texture maps need delivery optimization before any mobile deployment; loading successfully is not sufficient for acceptance."
+  ],
+  "captures": {
+    "front": "../../output/playwright/v6/model-pilot-front.png",
+    "frontPlus15Degrees": "../../output/playwright/v6/model-pilot-15deg.png",
+    "frontPlus30Degrees": "../../output/playwright/v6/model-pilot-30deg.png"
+  },
+  "nextAction": "Preserve this paid candidate and its review evidence. Keep the authored, source-preserving product volume in the local stage. Any future mesh attempt should establish the intended pouch thickness and prevent artwork from becoming raised geometry before being considered for promotion."
+}
