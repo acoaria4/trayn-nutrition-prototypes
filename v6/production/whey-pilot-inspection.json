@@ -1,0 +1,131 @@
+{
+  "source": "v6\\assets\\production\\whey-pilot.glb",
+  "bytes": 9103464,
+  "sha256": "62f56111502dc67f80d273e631f07eae572d4679505642fa3a272b9be7b2bda0",
+  "asset": {
+    "generator": "https://tripo3d.ai",
+    "version": "2.0"
+  },
+  "extensions": [],
+  "nodes": 1,
+  "meshes": 1,
+  "primitives": [
+    {
+      "mode": 4,
+      "vertices": 17117,
+      "triangles": 29352,
+      "bounds": {
+        "min": [
+          -0.27731695771217346,
+          -0.4890712797641754,
+          -0.31598711013793945
+        ],
+        "max": [
+          0.27794134616851807,
+          0.489441454410553,
+          0.31650808453559875
+        ]
+      }
+    }
+  ],
+  "materials": [
+    {
+      "name": "tripo_material_c931e9a3-fea7-41c3-a2a3-4327927ddcae",
+      "pbrMetallicRoughness": {
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 1,
+        "roughnessFactor": 1,
+        "metallicRoughnessTexture": {
+          "index": 1
+        }
+      },
+      "normalTexture": {
+        "index": 2,
+        "scale": 1
+      },
+      "doubleSided": false
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "bufferView": 4,
+      "name": "Color_c931e9a3-fea7-41c3-a2a3-4327927ddcae"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "bufferView": 5,
+      "name": "ORM_c931e9a3-fea7-41c3-a2a3-4327927ddcae"
+    },
+    {
+      "mimeType": "image/png",
+      "bufferView": 6,
+      "name": "NormalGL_c931e9a3-fea7-41c3-a2a3-4327927ddcae"
+    }
+  ],
+  "screenshots": [
+    {
+      "relativeAngle": 0,
+      "degrees": 270,
+      "filename": "model-pilot-y270.png"
+    },
+    {
+      "relativeAngle": 15,
+      "degrees": 285,
+      "filename": "model-pilot-y285.png"
+    },
+    {
+      "relativeAngle": 30,
+      "degrees": 300,
+      "filename": "model-pilot-y300.png"
+    }
+  ],
+  "errors": [],
+  "promotedToProduction": false,
+  "baseColorAtlas": "model-pilot-basecolour.jpg",
+  "runtime": {
+    "size": [
+      0.5552583038806915,
+      0.9785127341747284,
+      0.6324951946735382
+    ],
+    "center": [
+      0.00031219422817230225,
+      0.00018508732318878174,
+      0.0002604871988296509
+    ],
+    "meshes": 1,
+    "triangles": 29352,
+    "textureSizes": [
+      {
+        "map": "map",
+        "width": 4096,
+        "height": 4096
+      },
+      {
+        "map": "metalnessMap",
+        "width": 4096,
+        "height": 4096
+      },
+      {
+        "map": "roughnessMap",
+        "width": 4096,
+        "height": 4096
+      },
+      {
+        "map": "normalMap",
+        "width": 4096,
+        "height": 4096
+      }
+    ]
+  },
+  "frontBaseDegrees": 270
+}

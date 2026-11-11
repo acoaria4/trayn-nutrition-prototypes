@@ -1,6 +1,8 @@
 node_modules/
 dist/
 output/
+# Sites keeps its separately versioned hosting checkout here.
+/sites/
 .cache/
 .vite/
 test-results/

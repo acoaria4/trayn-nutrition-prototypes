@@ -1,0 +1,27 @@
+{
+  "reviewedOn": "2026-11-10",
+  "jobId": "3aebf5bd-263b-450a-a478-c4e9af533d98",
+  "model": "kling3_0",
+  "source": "assets/production/whey-motion-pilot.mp4",
+  "status": "completed-rejected-for-production",
+  "promotedToProduction": false,
+  "credits": 8.75,
+  "technicalInspection": {
+    "codec": "h264",
+    "width": 1916,
+    "height": 1080,
+    "durationSeconds": 5.042,
+    "audioStreams": 0
+  },
+  "visualInspection": {
+    "method": "Five-frame contact sheet plus 960-pixel-wide detail frames at 2 and 3 seconds",
+    "findings": [
+      "Product yaw exceeds the restrained rotation requested in the brief.",
+      "Artificial creases create abrupt dark edges and folds through the printed front, especially the lower-left flavour area.",
+      "The generated shape and fine lettering are less controlled than the approved front image on authored browser geometry."
+    ]
+  },
+  "decision": "Retain the completed pilot as source evidence. Exclude it from the page and preserve the exact known front in the interactive presentation. Do not expand paid film generation on the basis of this pilot.",
+  "sha256": "45ed83db216dcbd78fbfdf4fbbb581426021fdd1fb31a2e30dc19e087718d653",
+  "bytes": 4337577
+}

@@ -1,0 +1,14 @@
+{
+  "name": "trayn-v4",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TRAYN V4 product showcase, with portable static output and approved retail information.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs",
+    "check": "node --check src/main.js && node --check src/label-data.js && node --check scripts/build.mjs && node --check scripts/serve.mjs && node scripts/build.mjs"
+  }
+}

@@ -59,6 +59,18 @@ jobs:
           npm --prefix v4 run check
           npm --prefix v4 test
           BROWSER=webkit npm --prefix v4 test
+          npm --prefix v4-ritual run check
+          npm --prefix v5 run check
+          npm --prefix v6 run check
+          node --check scripts/assemble-pages.mjs
+          node --check scripts/verify-pages.mjs
+      - name: Check current campaign and proof motion
+        run: |
+          node --test v5/tests/a-journey-motion.test.mjs v5/tests/a-artwork.test.mjs v5/tests/a-fire-material.test.mjs v5/tests/a-scene-art.test.mjs v5/tests/a-flame-shape.test.mjs
+          node --test v5/proof/tests/*.test.mjs
+          node --test v5/a-proof/tests/*.test.mjs
+          node --test v5/route-proof/tests/*.test.mjs
+          npm --prefix v6 test
       - name: Build all versions
         env:
           PAGES_BASE: ${{ steps.pages.outputs.base_path }}
@@ -70,6 +82,12 @@ jobs:
           SITE_BASE_PATH="${PAGES_BASE%/}/v3/" npm --prefix v3 run test:hosting:static
           SITE_BASE_PATH="${PAGES_BASE%/}/v4/" npm --prefix v4 run build
           SITE_BASE_PATH="${PAGES_BASE%/}/v4/" npm --prefix v4 run test:hosting:static
+          node v4-ritual/scripts/build.mjs
+          node v5/scripts/build.mjs
+          node v6/scripts/build.mjs
+          node v5/proof/scripts/build.mjs
+          node v5/a-proof/scripts/build.mjs
+          node v5/route-proof/scripts/build.mjs
       - name: Assemble and verify the Pages artifact
         env:
           PAGES_BASE: ${{ steps.pages.outputs.base_path }}

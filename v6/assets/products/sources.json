@@ -1,0 +1,36 @@
+{
+  "preparedOn": "2026-11-10",
+  "purpose": "Local V6 work; no publication authorized",
+  "assets": [
+    {
+      "product": "Radiance",
+      "file": "radiance.png",
+      "source": "G:\\Programs\\trayn-alternates\\docs\\radiance\\assets\\packaging.png",
+      "sha256": "9347197eadfd3774b4ef9dd949d771eaf91732d50f49770421ef4a0cc717833d",
+      "bytes": 2140318,
+      "identity": "Morning Gold Cafe Latte tin; selected packaging reference recorded in trayn-alternates/docs/radiance/README.md",
+      "status": "Concept artwork; printed product specifications are not validated facts",
+      "copyVerified": true
+    },
+    {
+      "product": "TRAYN Nutrition YEAST Protein",
+      "file": "yeast-protein.png",
+      "source": "C:\\Users\\DIWAKA~1\\AppData\\Local\\Temp\\codex-clipboard-dc110ccd-d3c4-46e7-9c69-ec45e6df104c.png",
+      "sha256": "b19cfb60ecf83314402cced62908fa488640f07259addfe5c403ae28418f1a9b",
+      "bytes": 1383424,
+      "identity": "User-supplied pearl and teal pouch, identified by user as YEAST Protein on 2026-11-10",
+      "status": "User-provided packaging image; no additional product specifications inferred",
+      "copyVerified": true
+    },
+    {
+      "product": "TRAYN Nutrition WHEY Belgian Chocolate",
+      "file": "whey-protein.webp",
+      "source": "G:\\Programs\\trayn-nutrition-prototypes\\v3\\shopify\\assets\\belgian-chocolate-wpc-front-retail.webp",
+      "sha256": "58b22dee653024fa614c3ce374ea0e1ee4aa39a2017f8deee1589b54c67ede8e",
+      "bytes": 152842,
+      "identity": "Approved retail WHEY front; original red and silver artwork preserved",
+      "status": "Retail artwork and product facts governed by v3/shopify/product-content/belgian-chocolate",
+      "copyVerified": true
+    }
+  ]
+}

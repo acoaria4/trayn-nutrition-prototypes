@@ -3,3 +3,7 @@
 
 # Keep the live Shopify snapshot stable across Windows and Unix checkouts.
 v3/shopify/** text=auto eol=lf
+
+# V6 verifies these copies byte for byte against the approved LF retail sources.
+v6/assets/fonts/*-OFL.txt text eol=lf
+v6/src/label-content.html text eol=lf

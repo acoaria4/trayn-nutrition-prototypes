@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-product="whey">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c8172a">
+  <meta name="description" content="Explore the TRAYN Nutrition range: Belgian Chocolate WHEY, YEAST Protein and Radiance. Discover WHEY and meet our products in development.">
+  <title>The TRAYN range: Find your TRAYN.</title>
+  <link rel="icon" type="image/webp" href="./assets/brand/trayn-logo-256.webp">
+  <link rel="preload" href="./assets/fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/manrope-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/products/whey-protein.webp" as="image">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the range</a>
+  <header class="site-header">
+    <a class="brand" href="#range" aria-label="TRAYN Nutrition, back to the range"><img src="./assets/brand/trayn-logo-256.webp" alt="TRAYN Nutrition" width="128" height="76"></a>
+    <nav class="desktop-navigation" aria-label="Main navigation"><a href="#range">The range</a><a href="#whey">Meet WHEY</a><a href="#label">Read the label</a></nav>
+    <a class="header-shop" href="https://traynnutrition.com/products/trayn-whey-rich-chocolate">Shop WHEY<span class="link-icon" aria-hidden="true">↗</span></a>
+    <details class="mobile-menu"><summary>Menu<span class="menu-lines" aria-hidden="true"></span></summary><nav aria-label="Phone navigation"><a href="#range">The range</a><a href="#whey">Meet WHEY</a><a href="#yeast">YEAST Protein</a><a href="#radiance">Radiance</a><a href="#label">Read the label</a></nav></details>
+  </header>
+  <main id="main">
+    <section class="product-stage" id="range" aria-labelledby="range-title">
+      <div class="stage-sticky">
+        <div class="stage-light" aria-hidden="true"></div>
+        <div class="stage-orbit orbit-one" aria-hidden="true"></div><div class="stage-orbit orbit-two" aria-hidden="true"></div>
+        <div class="hero-heading"><h1 id="range-title"><span>Find your</span> <span class="brand-name">TRAYN.</span></h1><p>Explore the TRAYN range.</p></div>
+        <div class="canvas-wrap" aria-hidden="true"><canvas id="product-canvas"></canvas></div>
+        <div class="static-lineup" aria-label="The three TRAYN products">
+          <img class="static-product static-yeast" src="./assets/products/yeast-cutout.png" data-fallback-src="./assets/products/yeast-protein.png" alt="TRAYN YEAST Protein pearl and teal pouch, in development" width="1024" height="1536">
+          <img class="static-product static-whey" src="./assets/products/whey-protein.webp" alt="TRAYN Belgian Chocolate WHEY 500 g pouch" width="1024" height="1536" fetchpriority="high">
+          <img class="static-product static-radiance" src="./assets/products/radiance-metal-v2.png" data-fallback-src="./assets/products/radiance.png" alt="Radiance Café Latte tin packaging concept, in development" width="1024" height="1536">
+        </div>
+        <div class="stage-side-note"><span>WHEY</span><span>YEAST Protein</span><span>Radiance</span></div>
+        <div class="selection-dock">
+          <div class="active-product-copy"><p class="product-status" id="active-product-status">500 g pack</p><h2 id="active-product-title">Belgian Chocolate WHEY</h2><p id="active-product-description">Belgian Chocolate whey protein concentrate.</p></div>
+          <div class="range-selection"><span class="selection-label">Choose a product</span><div class="product-controls" role="group" aria-label="Explore a product"><button type="button" data-product="whey" aria-pressed="true"><span>WHEY</span></button><button type="button" data-product="yeast" aria-pressed="false"><span>YEAST</span></button><button type="button" data-product="radiance" aria-pressed="false"><span>Radiance</span></button></div><noscript><nav class="product-controls no-script-controls" aria-label="Explore the product introductions"><a href="#whey">WHEY</a><a href="#yeast">YEAST</a><a href="#radiance">Radiance</a></nav></noscript></div>
+          <div class="stage-actions"><a class="button button-light" id="active-product-action" href="https://traynnutrition.com/products/trayn-whey-rich-chocolate">Shop WHEY<span class="link-icon" aria-hidden="true">↗</span></a><button class="motion-toggle" id="motion-toggle" type="button" aria-pressed="false"><span class="pause-mark" aria-hidden="true"></span><span class="motion-label">Pause movement</span></button></div>
+        </div>
+        <p class="visually-hidden" id="selection-announcement" aria-live="polite" aria-atomic="true"></p>
+        <a class="scroll-cue" href="#whey">A closer look<span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section class="whey-story section-shell" id="whey" aria-labelledby="whey-title">
+      <div class="whey-heading"><h2 id="whey-title">Big on<br>Belgian chocolate.</h2><p>Meet your daily WHEY.</p></div>
+      <div class="whey-story-layout">
+        <div class="whey-art"><div class="whey-art-light" aria-hidden="true"></div><img src="./assets/products/whey-protein.webp" alt="TRAYN Belgian Chocolate WHEY pouch" width="1024" height="1536" loading="lazy"><span class="pack-caption">Belgian Chocolate<br>Whey protein concentrate</span></div>
+        <div class="whey-information">
+          <div class="product-facts"><div><strong>23<span>g</span></strong><p>Protein <span>(dry basis)</span></p></div><div><strong>0<span>g</span></strong><p>Added sugar</p></div></div>
+          <p class="facts-basis">Per approximately 33 g serving.<br>15 servings in each 500 g pack.</p>
+          <div class="preparation"><h3>Make it your daily.</h3><p>Mix approximately 33 g with 200 ml cold water or milk. Stir or shake until well mixed.</p><p class="allergen-note">Contains milk, including when mixed with water.</p></div>
+          <a class="button button-dark" href="https://traynnutrition.com/products/trayn-whey-rich-chocolate">Shop Belgian Chocolate<span class="link-icon" aria-hidden="true">↗</span></a><a class="plain-link" href="#label">Read the complete label<span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="development-intro section-shell" aria-labelledby="development-title"><h2 id="development-title">There’s more<br>in the making.</h2><p>Two new expressions of TRAYN.<br>Both currently in development.</p></section>
+
+    <section class="development-product yeast-world" id="yeast" aria-labelledby="yeast-title"><div class="development-shell"><div class="development-copy"><p class="development-state">In development</p><h2 id="yeast-title">Meet<br>YEAST Protein.</h2><p>A new addition to the TRAYN range, taking shape in pearl and teal.</p><p class="development-note">Product details will be shared as development progresses.</p><a class="text-button" href="#range" data-select-product="yeast">Back to the range<span aria-hidden="true">↑</span></a></div><div class="development-art yeast-art"><span class="ambient-disc" aria-hidden="true"></span><img src="./assets/products/yeast-cutout.png" data-fallback-src="./assets/products/yeast-protein.png" alt="TRAYN YEAST Protein pearl and teal pouch packaging concept" width="1024" height="1536" loading="lazy"><span class="development-caption">YEAST Protein<br>Packaging concept</span></div></div></section>
+
+    <section class="development-product radiance-world" id="radiance" aria-labelledby="radiance-title"><div class="development-shell"><div class="development-art radiance-art"><span class="ambient-disc" aria-hidden="true"></span><img src="./assets/products/radiance-metal-v2.png" data-fallback-src="./assets/products/radiance.png" alt="Radiance Café Latte ivory and gold tin packaging concept" width="1024" height="1536" loading="lazy"><span class="development-caption">Radiance<br>Packaging concept</span></div><div class="development-copy"><p class="development-state">In development</p><h2 id="radiance-title">A little<br>Radiance.</h2><p>Our Café Latte daily protein concept, presented in ivory and gold.</p><p class="development-note">The product and its final label specifications are still in development.</p><a class="text-button" href="#range" data-select-product="radiance">Back to the range<span aria-hidden="true">↑</span></a></div></div></section>
+
+    <section class="label-section section-shell" id="label" aria-labelledby="label-title"><div class="label-heading"><h2 id="label-title">Get to know<br>your WHEY.</h2><p>Ingredients, directions and the complete printed information.</p></div><div class="label-layout"><div class="pack-viewer"><a id="pack-open" class="pack-image-link" href="./assets/products/whey-protein.webp" target="_blank" rel="noopener" aria-label="Open WHEY front of pack at full size"><img id="pack-image" src="./assets/products/whey-protein.webp" alt="WHEY front of pack" width="1024" height="1536" loading="lazy"></a><div class="pack-view-controls" role="group" aria-label="Choose a pack view"><button type="button" data-pack-view="front" aria-pressed="true">Front</button><button type="button" data-pack-view="back" aria-pressed="false">Back</button><button type="button" data-pack-view="label" aria-pressed="false">Label</button></div><p class="viewer-caption">Select a view. Open the image for a closer look.</p><noscript><p><a href="./assets/products/whey-back.webp">Open back of pack</a><br><a href="./assets/products/whey-label.webp">Open the readable label</a></p></noscript></div><div class="label-content"><p class="label-summary">Belgian Chocolate whey protein concentrate. Contains milk.</p><!-- PRODUCT_DETAILS --></div></div></section>
+
+    <section class="questions section-shell" aria-labelledby="questions-title"><h2 id="questions-title">Good to know.</h2><div class="questions-list"><details><summary>Which products can I order?</summary><p>Visit the WHEY product page for current price, availability and ordering. YEAST Protein and Radiance are currently in development.</p><a href="https://traynnutrition.com/products/trayn-whey-rich-chocolate">Visit the WHEY product page</a></details><details><summary>Does WHEY contain milk?</summary><p>Yes. The label declares milk, including when you prepare it with water. It also lists sucralose (INS 955). Read the complete ingredients and warnings before use.</p><a href="#label">Read the label</a></details><details><summary>Are Radiance’s printed specifications final?</summary><p>No. Radiance is a product concept in development. The package image shows concept artwork; its final formulation and label specifications remain in development.</p></details></div></section>
+  </main>
+  <button class="motion-toggle story-motion-toggle" id="story-motion-toggle" type="button" aria-pressed="false" hidden><span class="pause-mark" aria-hidden="true"></span><span class="motion-label">Pause movement</span></button>
+  <footer class="site-footer"><div class="footer-shell"><div class="footer-close"><h2>Expect<br>more.</h2><div class="closing-product-stage" aria-label="The TRAYN product range"><img class="closing-product closing-yeast" src="./assets/products/yeast-cutout.png" data-fallback-src="./assets/products/yeast-protein.png" alt="TRAYN YEAST Protein pearl and teal pouch, in development" width="1024" height="1536" loading="lazy"><img class="closing-product closing-whey" src="./assets/products/whey-protein.webp" alt="TRAYN Belgian Chocolate WHEY 500 g pouch" width="1024" height="1536" loading="lazy"><img class="closing-product closing-radiance" src="./assets/products/radiance-metal-v2.png" data-fallback-src="./assets/products/radiance.png" alt="Radiance Café Latte tin concept, in development" width="1024" height="1536" loading="lazy"></div><div class="footer-action"><p>Explore the range.<br>Find your Belgian Chocolate WHEY.</p><a class="button button-light" href="https://traynnutrition.com/products/trayn-whey-rich-chocolate">Shop WHEY<span class="link-icon" aria-hidden="true">↗</span></a></div></div><div class="footer-bottom"><a href="#range"><img src="./assets/brand/trayn-logo-256.webp" alt="TRAYN Nutrition" width="128" height="76"></a><p>For those who expect more.</p><a href="#range">Back to the range<span aria-hidden="true">↑</span></a><a href="https://traynnutrition.com/">Visit TRAYN Nutrition<span class="link-icon" aria-hidden="true">↗</span></a></div></div></footer>
+</body>
+</html>
+
+

@@ -1,0 +1,67 @@
+{
+  "generatedOn": "2026-11-10",
+  "tool": "Built-in imagegen",
+  "images": [
+    {
+      "id": "yeast",
+      "path": "C:\\Users\\Diwakar Mohan\\.codex\\generated_images\\01a1c5c0-d52c-7811-8823-6194e82a6239\\exec-cd6417a1-26f2-4c11-9257-e26481570a8f.png",
+      "prompt": "Use case: background-extraction / identity-preserve. Edit the supplied TRAYN Nutrition YEAST PROTEIN packaging photograph into one premium web-ready isolated product asset. Remove the entire beige room, platform, cast shadows, and bottom-left packaging-study caption. Preserve the SAME complete pearl-silver stand-up zipper pouch, exact TRAYN symbol and wordmark, black YEAST PROTEIN lettering, teal and very narrow silver flowing ribbons, seam shape, foil wrinkles and proportions. Do not redesign, add text or add any nutrition/size/flavour labels. Front-facing whole pouch, modest transparent margin on all sides, consistent neutral studio light, crisp silhouette, sharp original typography. Output actual transparent alpha outside the pouch; no background, floor, glow, halo or shadow. The original product artwork and all its letterforms are the identity authority. One object only.",
+      "derivative": "assets/products/yeast-cutout.png",
+      "usedInPage": true,
+      "decision": "Accepted after alpha and browser review; original retained unchanged.",
+      "sha256": "35e83ab0056455f2e5552edb8bfe163b254ee2ce792aece7fedab6ad27b503f3"
+    },
+    {
+      "id": "radiance",
+      "path": "C:\\Users\\Diwakar Mohan\\.codex\\generated_images\\01a1c5c0-d52c-7811-8823-6194e82a6239\\exec-139b1ff4-67af-4952-8732-e0dbcc3e7fbe.png",
+      "prompt": "Use case: background-extraction / identity-preserve. Edit the supplied selected TRAYN Nutrition Radiance Cafe Latte tin photograph into a clean isolated product asset for a premium interactive website. Remove the sunlit room, table, plant, background and cast shadows completely. Preserve the complete ivory cylindrical tin, champagne-gold lid and base, precise TRAYN logo and wordmark, exact flowing dark-brown Radiance script, DAILY PROTEIN, gold sunburst, Cafe Latte, printed 500 g and Contains Milk and packaging-concept fine print, and engraved coffee cup and botanical illustration. Do not redesign the label or change any text. Front-facing complete tin, lid and base fully inside frame, neutral soft studio lighting, sharp realistic foil and paper detail. Genuinely transparent background outside the object with NO golden halo, glow, vignette, contact shadow or residual counter. One tin only, modest transparent margin.",
+      "derivative": "assets/products/radiance-cutout.png",
+      "usedInPage": false,
+      "decision": "Preserved earlier isolation. Owner rejected paper/cardboard appearance; replaced locally by radiance-metal-v2.",
+      "sha256": "e0de902d144c525901d058f71f4ea7a39b732604c45d29ef07dac512a10dff59"
+    },
+    {
+      "id": "whey-angle",
+      "path": "C:\\Users\\Diwakar Mohan\\.codex\\generated_images\\01a1c5c0-d52c-7811-8823-6194e82a6239\\exec-f4dea219-eb47-451a-96d9-49f0729d3a17.png",
+      "prompt": "Use case: product-mockup / identity-preserve. Create one faithful additional model-reference view of the SAME supplied TRAYN WHEY Belgian Chocolate black foil pouch. Show a restrained three-quarter view turned 18 degrees so the viewer can see the FRONT and a narrow unprinted black left side seam. Preserve the complete front artwork exactly: silver TRAYN Nutrition symbol and lettering, large WHEY, original red and very narrow silver crossing slipstream shapes, Belgian Chocolate, Net Quantity: 500 g, zipper and seams. No added labels, nutrition facts or invented back artwork. Keep original front lettering undistorted and highly legible. Same broad tall pouch proportions, softly inflated dark metallic flexible foil, subtle realistic wrinkles, closed zipper, studio reference lighting without extreme highlights. Entire pouch isolated against actual transparent alpha, no floor/shadow/glow, object upright centred with modest margin. This is an authored concept reference of a known front, not a verified manufacturer side view.",
+      "derivative": "assets/production/raw/whey-angle.png",
+      "usedInPage": false,
+      "decision": "Authored concept view used only as pilot model input; not manufacturer-verified.",
+      "sha256": "ab1a16bdeec08ef3d602de50dc447fd17a8d6634784b22704531aedffa790b85"
+    },
+    {
+      "id": "whey-film",
+      "derivative": "assets/production/whey-film-keyframe.png",
+      "prompt": "Use case: identity-preserve product-mockup. Create a cinematic commercial product-film keyframe using the supplied approved TRAYN WHEY Belgian Chocolate pouch as the exact identity reference. One complete pouch floats upright in the centre of a seamless saturated scarlet red studio with a soft red-to-warm-coral light gradient and a very faint grounded soft shadow far beneath it. No other objects. Camera at product level, long lens, front almost square to camera with only 8 degrees of turn, entire pack including top seam and base inside frame. Product about 72% of image height, generous clean space around it. Beautiful controlled studio lighting reveals black metallic foil and red/silver printed slipstream without gloss overpowering the readable lettering. Preserve EXACT silver TRAYN NUTRITION logo, WHEY, Belgian Chocolate, Net Quantity: 500 g and the original printed red/silver sweep. No redesign, no new text or labels, no person, no powder, no simulated burning, no flame or smoke. The background is an abstract brand studio, not product evidence. Output one clean 16:9 landscape movie frame, not a website mockup; no headings/UI/copy outside the pack.",
+      "usedInPage": false,
+      "decision": "Pilot start/end reference only. Generated video rejected; keyframe retained source-only.",
+      "sha256": "1dc893fa282dd215202066986ccccf06a67c84b3b5d042cb084d613d53813eff"
+    },
+    {
+      "id": "radiance-metal-v2",
+      "derivative": "assets/products/radiance-metal-v2.png",
+      "tool": "Built-in imagegen",
+      "generatedOn": "2026-11-10",
+      "sha256": "c80aa6eca35e61d18a775e9b70f328dfad959b36c8eccb87409b36565e7df08f",
+      "prompt": "Use case: precise-object-edit / product-mockup.\nEdit target: the supplied TRAYN Nutrition Radiance Café Latte ivory-and-gold tin packaging images. Recreate this SAME package as a premium photoreal metal nutrition tin for our interactive website. The current body looks like textured paper/cardboard: REMOVE all paper fibres, embossed paper grain, cardboard edges and parchment surface. Material correction only, retain the entire graphic identity and layout.\nMake the body smooth ivory lacquer-coated metal with subtle broad studio reflections and crisp printed brown artwork, convincing cylindrical light falloff, gently reflective enamel and dense rigid metal construction. The champagne-gold lid is machined/brushed metal with precise rolled and pressed rims, a realistic thin recessed circular top, bright narrow edge highlights and darker reflected bands. The base has a thin rolled gold metal crimp. Controlled satin metallic luxury finish, no plastic look, no fake glow, no overblown chrome.\nPreserve EXACT TRAYN symbol and NUTRITION wordmark, dark brown Radiance script, DAILY PROTEIN, gold sunburst and leaf artwork, coffee cup/botanical engraving, CAFE LATTE, 500 g, Contains Milk, and PACKAGING CONCEPT — NOT FOR SALE. Keep all text, graphic positions, ivory/gold/brown colours and proportions. No added claims or redesigned label. Front-facing whole tin, same tall diameter-to-height proportions as the reference, long lens, product-level camera with just enough elevation to see a slim top ellipse; no visible side or back artwork invented. Complete lid and base inside frame, upright, centred, about 85% image height, modest transparent margins.\nOutput one extremely sharp commercial packshot against true transparent alpha. No room, surface, floor, cast shadow, halo, glow, background gradient or caption. The metal reads through accurate reflections and construction, not a surrounding glow.",
+      "usedInPage": true,
+      "decision": "Replacement after owner rejected cardboard appearance. Integrated desktop/phone review confirms a smooth physically lit body, single metal lid and restored dark-brown print. Selected for local owner review; publication and owner visual approval remain pending.",
+      "sourceReferences": [
+        "assets/products/radiance.png",
+        "assets/products/radiance-cutout.png"
+      ],
+      "alphaInspection": {
+        "width": 1024,
+        "height": 1536,
+        "bounds": [
+          101,
+          93,
+          923,
+          1421
+        ],
+        "zeroAlphaPixels": 494522,
+        "edgeMaxAlpha": 1
+      }
+    }
+  ]
+}

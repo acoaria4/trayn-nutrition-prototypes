@@ -1,0 +1,60 @@
+{
+  "reviewedOn": "2026-11-10",
+  "ownerFeedback": "Radiance looks like cardboard and does not meet the expected standard.",
+  "subsequentOwnerFeedback": [
+    "Radiance still has weird light reflections.",
+    "The softer correction appears dark and dull. Match the lighting of the other packages."
+  ],
+  "status": "selected-for-local-owner-review",
+  "ownerApproval": "Pending local review; no publication authorized.",
+  "asset": {
+    "id": "radiance-metal-v2",
+    "derivative": "assets/products/radiance-metal-v2.png",
+    "tool": "Built-in imagegen",
+    "generatedOn": "2026-11-10",
+    "sha256": "c80aa6eca35e61d18a775e9b70f328dfad959b36c8eccb87409b36565e7df08f",
+    "prompt": "Use case: precise-object-edit / product-mockup.\nEdit target: the supplied TRAYN Nutrition Radiance Café Latte ivory-and-gold tin packaging images. Recreate this SAME package as a premium photoreal metal nutrition tin for our interactive website. The current body looks like textured paper/cardboard: REMOVE all paper fibres, embossed paper grain, cardboard edges and parchment surface. Material correction only, retain the entire graphic identity and layout.\nMake the body smooth ivory lacquer-coated metal with subtle broad studio reflections and crisp printed brown artwork, convincing cylindrical light falloff, gently reflective enamel and dense rigid metal construction. The champagne-gold lid is machined/brushed metal with precise rolled and pressed rims, a realistic thin recessed circular top, bright narrow edge highlights and darker reflected bands. The base has a thin rolled gold metal crimp. Controlled satin metallic luxury finish, no plastic look, no fake glow, no overblown chrome.\nPreserve EXACT TRAYN symbol and NUTRITION wordmark, dark brown Radiance script, DAILY PROTEIN, gold sunburst and leaf artwork, coffee cup/botanical engraving, CAFE LATTE, 500 g, Contains Milk, and PACKAGING CONCEPT — NOT FOR SALE. Keep all text, graphic positions, ivory/gold/brown colours and proportions. No added claims or redesigned label. Front-facing whole tin, same tall diameter-to-height proportions as the reference, long lens, product-level camera with just enough elevation to see a slim top ellipse; no visible side or back artwork invented. Complete lid and base inside frame, upright, centred, about 85% image height, modest transparent margins.\nOutput one extremely sharp commercial packshot against true transparent alpha. No room, surface, floor, cast shadow, halo, glow, background gradient or caption. The metal reads through accurate reflections and construction, not a surrounding glow.",
+    "usedInPage": true,
+    "decision": "Source image retained. Current body and brushed-gold lid front use the same studio-packshot treatment as the pouches, without albedo darkening or physical relighting over the image. Ready for local owner review; owner approval remains pending.",
+    "sourceReferences": [
+      "assets/products/radiance.png",
+      "assets/products/radiance-cutout.png"
+    ],
+    "alphaInspection": {
+      "width": 1024,
+      "height": 1536,
+      "bounds": [
+        101,
+        93,
+        923,
+        1421
+      ],
+      "zeroAlphaPixels": 494522,
+      "edgeMaxAlpha": 1
+    }
+  },
+  "rendererChanges": [
+    "Register the known body and brushed-gold lid-front image regions independently on their curved surfaces.",
+    "Preserve source studio exposure using the same image material as WHEY and YEAST.",
+    "Keep one closed profiled lid for its top and edges, with a narrow rolled heel; remove overlapping torus rims.",
+    "Use a neutral, well-filled soft environment on remaining metal geometry and suppress the hard direct specular bands locally."
+  ],
+  "integratedVisualReview": {
+    "findings": [
+      "Ivory body retains the bright exposure and dark-coffee lettering of the source, matching the pouches' studio-packshot presentation.",
+      "Brushed metal detail remains visible on the lid instead of becoming a flat beige cap.",
+      "Extra synthetic reflection stripes and the luminous white heel were removed.",
+      "Desktop and phone views are ready for local review; owner visual approval remains pending."
+    ],
+    "captures": [
+      "../../output/playwright/v6/desktop-radiance-metal-hero.png",
+      "../../output/playwright/v6/desktop-radiance-metal-chapter.png",
+      "../../output/playwright/v6/desktop-radiance-metal-closing.png",
+      "../../output/playwright/v6/phone-radiance-metal-hero.png",
+      "../../output/playwright/v6/phone-radiance-metal-chapter.png",
+      "../../output/playwright/v6/phone-radiance-metal-closing.png"
+    ]
+  },
+  "currentLightingNotes": "RADIANCE_LIGHTING.md",
+  "higgsfieldCreditsSpentForThisRevision": 0
+}

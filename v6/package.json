@@ -1,0 +1,17 @@
+{
+  "name": "trayn-v6",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local three-product TRAYN campaign with faithful product assets and approved WHEY information.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "verify:browser": "node scripts/verify-browser.mjs",
+    "verify:story": "node scripts/verify-story.mjs"
+  }
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "yeast",
+    "width": 1312,
+    "height": 1199,
+    "zero": 609036,
+    "solid": 934847,
+    "edgeMax": 1,
+    "bounds": [
+      224,
+      26,
+      1087,
+      1183
+    ]
+  },
+  {
+    "id": "radiance",
+    "width": 1024,
+    "height": 1536,
+    "zero": 534024,
+    "solid": 1022541,
+    "edgeMax": 0,
+    "bounds": [
+      107,
+      106,
+      914,
+      1410
+    ]
+  },
+  {
+    "id": "whey-angle",
+    "width": 1024,
+    "height": 1536,
+    "zero": 494526,
+    "solid": 1051108,
+    "edgeMax": 1,
+    "bounds": [
+      99,
+      55,
+      919,
+      1438
+    ]
+  }
+]

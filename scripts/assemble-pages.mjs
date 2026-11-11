@@ -6,8 +6,13 @@ const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const output=resolve(root,'dist');
 const base=(process.env.PAGES_BASE??'/trayn-nutrition-prototypes').replace(/\/$/,'');
 assert.ok(base===''||/^\/[a-zA-Z0-9_/-]+$/.test(base),'Invalid Pages base path');
+assert.equal(output,resolve(root,'dist'),'Only the generated collection directory may be replaced');
 await rm(output,{recursive:true,force:true});await mkdir(output,{recursive:true});
-for(const version of ['v1','v2','v3','v4'])await cp(resolve(root,version,'dist'),resolve(output,version),{recursive:true});
+const versions=['v1','v2','v3','v4','v4-ritual','v5','v6'];
+for(const version of versions)await cp(resolve(root,version,'dist'),resolve(output,version),{
+ recursive:true,filter:source=>!source.endsWith('.build-report.json'),
+});
+for(const proof of ['proof','a-proof','route-proof'])await cp(resolve(root,'v5',proof,'dist'),resolve(output,'v5',proof),{recursive:true});
 const chooser=(await readFile(resolve(root,'index.html'),'utf8')).replaceAll('/trayn-nutrition-prototypes/',`${base}/`);
 await writeFile(resolve(output,'index.html'),chooser);await writeFile(resolve(output,'404.html'),chooser);await writeFile(resolve(output,'.nojekyll'),'');
-console.log(`Assembled V1–V4 and opening studies for ${base||'/'} in ${output}`);
+console.log(`Assembled ${versions.join(', ')}, three V5 proofs and opening studies for ${base||'/'} in ${output}`);
