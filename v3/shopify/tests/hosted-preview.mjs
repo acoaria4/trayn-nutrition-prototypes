@@ -1,6 +1,7 @@
 // Read-only verification of the selected preview or published storefront.
 import assert from 'node:assert/strict';
-import {chromium,webkit} from '@playwright/test';
+import {chromium,webkit,devices} from '@playwright/test';
+import {checkVisiblePhoneMotion} from './phone-motion.mjs';
 import {mkdir} from 'node:fs/promises';
 const preview=process.env.SHOPIFY_TEST_URL || 'https://trayn-nutrition.myshopify.com?preview_theme_id=192540770592';
 const expectedRole=process.env.SHOPIFY_TEST_ROLE || 'unpublished';
@@ -31,11 +32,12 @@ async function checkBelgianSale(page, checkOffer=false) {
  assert.equal(Number(regular.price),2999);
  assert.equal(regular.priceCurrency,offer.priceCurrency);
 }
-for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptions,1280,650],['mobile',webkit,{},390,844]]) {
+const iPhone16Pro=devices['iPhone 16 Pro'];
+for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptions,1280,650],['mobile',webkit,{},iPhone16Pro.viewport.width,iPhone16Pro.viewport.height]]) {
  if(process.env.SHOPIFY_TEST_DEVICE && process.env.SHOPIFY_TEST_DEVICE!==name) continue;
  const browser=await engine.launch({...options,headless:true});
  try {
-  const page=await browser.newPage({viewport:{width,height}});page.setDefaultTimeout(30000);page.setDefaultNavigationTimeout(30000);
+  const page=await browser.newPage({...name==='mobile'?iPhone16Pro:{},viewport:{width,height}});page.setDefaultTimeout(30000);page.setDefaultNavigationTimeout(30000);
   const errors=[],analyticsBlocked=[],badAssets=[];
   page.on('pageerror',e=>{
    if(/^\/(monorail-edge|error-analytics-sessions-production)\.shopifysvc\.com\/.*due to access control checks\.$/.test(e.message) || /^\/traynnutrition\.com\/api\/event\/collect due to access control checks\.$/.test(e.message)) analyticsBlocked.push(e.message);
@@ -43,7 +45,9 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptio
   });
   page.on('response',r=>{if(r.status()>=400 && /\/assets\/(trayn|barlow|manrope|belgian|tension)/.test(r.url()))badAssets.push(r.url());});
   const response=await page.goto(preview,{waitUntil:'domcontentloaded'});assert.equal(response.status(),200);
-  await page.waitForFunction(()=>Number(document.querySelector('.hero-story')?.dataset.scrollDistance)>0);
+  await page.waitForFunction(()=>document.documentElement.classList.contains('native-storefront') || Number(document.querySelector('.hero-story')?.dataset.scrollDistance)>0);
+  const nativePhone=width<900 && await page.locator('html.native-storefront').count()>0;
+  if(width<900 && process.env.SHOPIFY_TEST_NATIVE_MOTION==='1')assert.ok(nativePhone,'Expected the native phone experience');
   if(width>=900)assert.ok(Math.abs(Number(await page.locator('.hero-story').getAttribute('data-scroll-distance'))-2040)<1);
   assert.equal(await page.evaluate(()=>Shopify.theme.id),expectedTheme);
   assert.equal(await page.evaluate(()=>Shopify.theme.role),expectedRole);
@@ -52,7 +56,7 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptio
    if(width<900) {
     const hero=page.locator('.hero-story');
     assert.equal(await hero.locator('.hero-stream img').evaluate(el=>new URL(el.currentSrc).pathname.endsWith('/hero-slipstream-mobile.svg')),true);
-    assert.ok(Math.abs(Number(await hero.getAttribute('data-scroll-distance'))-height*1.45)<=1);
+    if(!nativePhone)assert.ok(Math.abs(Number(await hero.getAttribute('data-scroll-distance'))-height*1.45)<=1);
    }
   }
   if(process.env.SHOPIFY_TEST_BRAND_CART==='1') {
@@ -89,35 +93,45 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptio
    if(width<900){assert.ok(scene.gallery.height<=280);assert.ok(scene.copy.bottom<=scene.gallery.top+1);}
    await page.screenshot({path:`artifacts/shopify-${name}-flavour-flow.png`});
   }
-  await page.waitForFunction(()=>document.querySelector('.mindset-poster').dataset.motionEnd);
-  const interval=await page.locator('.mindset-poster').evaluate(el=>({start:Number(el.dataset.motionStart),end:Number(el.dataset.motionEnd),holdStart:Number(el.dataset.holdStart),holdEnd:Number(el.dataset.holdEnd)}));
-  assert.equal(interval.holdEnd-interval.holdStart,width>=900?320:210);
-  assert.equal(await page.locator('.mindset-rule').count(),0);
-  assert.ok(interval.end-interval.start>(width>=900?440:330));
-  const positions=[];
-  for(const phase of [.1,.5,.85]) {
-   await page.evaluate(y=>window.scrollTo(0,y),interval.start+(interval.end-interval.start)*phase);await page.waitForTimeout(120);
-   const states=await page.locator('.mindset-word').evaluateAll(words=>words.map(el=>({x:new DOMMatrix(getComputedStyle(el).transform).m41,progress:Number(el.dataset.motionProgress),y:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,header:document.querySelector('.study-header').offsetHeight})));
-   assert.equal(states[0].progress,states[1].progress);assert.ok(Math.abs(states[0].progress-phase)<.05);
-   if(phase>.8) {
-    const brand=await page.locator('.mindset-brand').evaluate(el=>({opacity:Number(getComputedStyle(el).opacity),bounds:el.getBoundingClientRect().toJSON()}));
-    assert.ok(brand.opacity>.1 && brand.opacity<.2);
-    const words=await page.locator('.mindset-word').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().toJSON()));
-    for(const word of words)assert.ok(brand.bounds.bottom<=word.top || brand.bounds.top>=word.bottom || brand.bounds.right<=word.left || brand.bounds.left>=word.right);
+  if(nativePhone){
+   if(process.env.SHOPIFY_TEST_VISIBLE_MOTION==='1')await checkVisiblePhoneMotion(page);
+   assert.equal(await page.locator('.pin-spacer, html.lenis').count(),0);
+   assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>new URL(e.name).pathname.endsWith('/trayn-motion.js'))),false);
+   await page.locator('.mindset-poster').scrollIntoViewIfNeeded();
+   assert.ok(await page.locator('.mindset-built').isVisible());
+   await page.locator('.product-intro').scrollIntoViewIfNeeded();
+   assert.ok(await page.locator('.product-intro h2').isVisible());
+  }else{
+   await page.waitForFunction(()=>document.querySelector('.mindset-poster').dataset.motionEnd);
+   const interval=await page.locator('.mindset-poster').evaluate(el=>({start:Number(el.dataset.motionStart),end:Number(el.dataset.motionEnd),holdStart:Number(el.dataset.holdStart),holdEnd:Number(el.dataset.holdEnd)}));
+   assert.equal(interval.holdEnd-interval.holdStart,width>=900?320:210);
+   assert.equal(await page.locator('.mindset-rule').count(),0);
+   assert.ok(interval.end-interval.start>(width>=900?440:330));
+   const positions=[];
+   for(const phase of [.1,.5,.85]) {
+    await page.evaluate(y=>window.scrollTo(0,y),interval.start+(interval.end-interval.start)*phase);await page.waitForTimeout(120);
+    const states=await page.locator('.mindset-word').evaluateAll(words=>words.map(el=>({x:new DOMMatrix(getComputedStyle(el).transform).m41,progress:Number(el.dataset.motionProgress),y:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,header:document.querySelector('.study-header').offsetHeight})));
+    assert.equal(states[0].progress,states[1].progress);assert.ok(Math.abs(states[0].progress-phase)<.05);
+    if(phase>.8) {
+     const brand=await page.locator('.mindset-brand').evaluate(el=>({opacity:Number(getComputedStyle(el).opacity),bounds:el.getBoundingClientRect().toJSON()}));
+     assert.ok(brand.opacity>.1 && brand.opacity<.2);
+     const words=await page.locator('.mindset-word').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().toJSON()));
+     for(const word of words)assert.ok(brand.bounds.bottom<=word.top || brand.bounds.top>=word.bottom || brand.bounds.right<=word.left || brand.bounds.left>=word.right);
+    }
+    assert.ok(states[0].y>states[0].header+10 && states[1].y<height-24);
+    if(phase>.8) assert.ok(states.every(s=>s.bottom<height-24));
+    positions.push(states.map(s=>s.x));
+    await page.screenshot({path:`artifacts/shopify-${name}-mindset-${Math.round(phase*100)}.png`});
    }
-   assert.ok(states[0].y>states[0].header+10 && states[1].y<height-24);
-   if(phase>.8) assert.ok(states.every(s=>s.bottom<height-24));
-   positions.push(states.map(s=>s.x));
-   await page.screenshot({path:`artifacts/shopify-${name}-mindset-${Math.round(phase*100)}.png`});
+   assert.ok(positions[2][0]-positions[0][0]>(width>=900?200:100));
+   assert.ok(positions[0][1]-positions[2][1]>(width>=900?200:100));
+   assert.equal(await page.locator('.pin-spacer').count(),width>=900?2:1);
+   await page.screenshot({path:`artifacts/shopify-${name}-mindset.png`});
+   const redY=await page.locator('.product-intro').evaluate(el=>{const header=document.querySelector('.study-header').offsetHeight;return el.getBoundingClientRect().top+scrollY-header-(innerHeight-header)*.48;});
+   await page.evaluate(y=>window.scrollTo(0,y),redY);await page.waitForTimeout(120);
+   assert.ok(Math.abs(Number(await page.locator('.product-section').getAttribute('data-takeover-progress'))-.5)<.05);
+   await page.screenshot({path:`artifacts/shopify-${name}-red-reveal.png`});
   }
-  assert.ok(positions[2][0]-positions[0][0]>(width>=900?200:100));
-  assert.ok(positions[0][1]-positions[2][1]>(width>=900?200:100));
-  assert.equal(await page.locator('.pin-spacer').count(),width>=900?2:1);
-  await page.screenshot({path:`artifacts/shopify-${name}-mindset.png`});
-  const redY=await page.locator('.product-intro').evaluate(el=>{const header=document.querySelector('.study-header').offsetHeight;return el.getBoundingClientRect().top+scrollY-header-(innerHeight-header)*.48;});
-  await page.evaluate(y=>window.scrollTo(0,y),redY);await page.waitForTimeout(120);
-  assert.ok(Math.abs(Number(await page.locator('.product-section').getAttribute('data-takeover-progress'))-.5)<.05);
-  await page.screenshot({path:`artifacts/shopify-${name}-red-reveal.png`});
   await page.locator('[data-study-inspect]').click();
   await page.getByRole('button',{name:'Back Label',exact:true}).click();
   await page.locator('[data-inspector-image]').evaluate(img=>img.decode());
@@ -166,6 +180,6 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptio
   await checkAvailability(page);
   assert.deepEqual(errors,[]);assert.deepEqual(badAssets,[]);
   if(analyticsBlocked.length) console.log(`${name}: ${analyticsBlocked.length} Shopify analytics requests blocked by browser access controls; storefront assertions passed.`);
-  console.log(`${name}: ${expectedRole} theme, sticky header, hero, inspector, flavour image, large visible typography sequence, visible red wipe, Shopify cart rendering, reader and product route PASS`);
+  console.log(`${name}: ${expectedRole} theme, sticky header, hero, inspector, flavour image, campaign chapters, cart, reader and product route PASS`);
  } finally {await browser.close();}
 }

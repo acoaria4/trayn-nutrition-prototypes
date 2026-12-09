@@ -1,14 +1,10 @@
 import './commerce.js';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { initializeFullPageMotion } from './motion/motion.js';
-import { initializeChapterMotion } from './motion/chapter-motion.js';
-import { initializeLowerMotion } from './motion/lower-motion.js';
 import { initializeInteractions } from './motion/interactions.js';
-import { initializeSmoothScroll } from './motion/smooth-scroll.js';
-import { requestMotionRefresh } from './motion/refresh.js';
-import { initializeFlavourMotion } from './motion/flavour-motion.js';
-gsap.registerPlugin(ScrollTrigger);
+import { requestMotionRefresh, setMotionRefresh } from './motion/refresh.js';
+
+const motionSrc = document.currentScript.dataset.motionSrc;
+const desktop = matchMedia('(min-width: 900px) and (pointer: fine)');
+const motionOff = new URLSearchParams(location.search).get('motion') === 'off' || window.Shopify?.designMode;
 const header=document.querySelector('.study-header');
 if(header) {
  let height;
@@ -27,17 +23,51 @@ document.querySelectorAll('[data-study-view]').forEach(link=>link.addEventListen
  document.querySelectorAll('[data-study-view]').forEach(control=>control.setAttribute('aria-current',String(control===link)));
  document.querySelectorAll('[data-study-inspect]').forEach(control=>control.href=link.href);
 }));
-if(!window.Shopify?.designMode && header && document.querySelector('.hero-story')) initializeFullPageMotion({header});
-if(!window.Shopify?.designMode && header && document.querySelector('.mindset-poster') && document.querySelector('.packaging-art')) initializeChapterMotion({header});
+
 initializeInteractions();
-if(!window.Shopify?.designMode && header && document.querySelector('.product-section') && document.querySelector('.contact-email')) initializeLowerMotion({header});
-initializeSmoothScroll();
-if(!window.Shopify?.designMode && header) initializeFlavourMotion({header});
-const restoreAnchor=()=> {
- if(!location.hash) return;
- ScrollTrigger.refresh();
- try {document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({block:'start',behavior:'instant'});} catch {}
+let motionModule;
+let activeMotion;
+let suspended = false;
+const enabled = () => desktop.matches && !reduced.matches && !motionOff && !suspended;
+const restoreAnchor = () => {
+  if (!location.hash) return;
+  let id;
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+  activeMotion?.refreshNow();
+  document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
 };
-window.addEventListener('hashchange',restoreAnchor);
-document.fonts.ready.then(()=>{ScrollTrigger.sort();if(location.hash)restoreAnchor();else requestMotionRefresh();});
-document.addEventListener('shopify:section:load',()=>{initializeInteractions();requestMotionRefresh();});
+
+async function syncMotion() {
+  document.documentElement.classList.toggle('native-storefront', !desktop.matches);
+  document.documentElement.classList.toggle('native-motion-off', Boolean(motionOff));
+  if (!enabled()) {
+    setMotionRefresh(undefined);
+    activeMotion?.destroy();
+    activeMotion = undefined;
+    return;
+  }
+  if (activeMotion || !motionSrc) return;
+  let module;
+  try {
+    motionModule ??= import(motionSrc);
+    module = await motionModule;
+  } catch (error) {
+    motionModule = undefined;
+    console.warn('Desktop motion could not load.', error);
+    return;
+  }
+  if (!enabled() || activeMotion) return;
+  activeMotion = module.startDesktopMotion(header);
+  setMotionRefresh(activeMotion.requestRefresh);
+  if (location.hash) restoreAnchor();
+  else requestMotionRefresh();
+}
+
+desktop.addEventListener('change', syncMotion);
+reduced.addEventListener('change', syncMotion);
+window.addEventListener('pagehide', () => { suspended = true; syncMotion(); });
+window.addEventListener('pageshow', event => { if (event.persisted) { suspended = false; syncMotion(); } });
+window.addEventListener('hashchange', restoreAnchor);
+document.fonts.ready.then(() => { if (location.hash) restoreAnchor(); else requestMotionRefresh(); });
+document.addEventListener('shopify:section:load', () => { initializeInteractions(); requestMotionRefresh(); });
+syncMotion();

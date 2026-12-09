@@ -8,11 +8,15 @@
 {% render 'seo-breadcrumbs' %}
 <link rel="icon" href="{{ 'favicon.png' | asset_url }}" type="image/png">
 {{ 'barlow-800.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+<script>
+  if (!matchMedia('(min-width: 900px) and (pointer: fine)').matches) document.documentElement.classList.add('native-storefront');
+  if (new URLSearchParams(location.search).get('motion') === 'off' || window.Shopify?.designMode) document.documentElement.classList.add('native-motion-off');
+</script>
 {{ 'trayn.css' | asset_url | stylesheet_tag }}
 {{ 'header-refinement.css' | asset_url | stylesheet_tag }}
 {% unless request.page_type == 'index' %}{{ 'seo-content.css' | asset_url | stylesheet_tag }}{% endunless %}
 {{ content_for_header }}
-<script src="{{ 'trayn.js' | asset_url }}" defer></script>
+<script src="{{ 'trayn.js' | asset_url }}" data-motion-src="{{ 'trayn-motion.js' | asset_url }}" defer></script>
 </head>
 <body data-pack-view="front" data-template="{{ request.page_type }}">
 {% render 'pouch-masks' %}

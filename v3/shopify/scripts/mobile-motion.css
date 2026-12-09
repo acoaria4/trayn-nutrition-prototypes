@@ -1,0 +1,131 @@
+/* The reading layout is the default for reduced motion and browsers without view timelines. */
+.native-storefront .hero-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  padding: clamp(30px, 6svh, 54px) var(--gutter) 50px;
+}
+.native-storefront .hero-opening h1 { font-size: min(18vw, 112px); }
+.native-storefront .hero-opening .eyebrow { margin-bottom: 16px; }
+.native-storefront .hero-scroll { align-self: flex-start; margin: 0; min-height: 44px; }
+.native-storefront .hero-product { width: 100%; height: min(105vw, 58svh, 520px); }
+.native-storefront .hero-flavour { width: 100%; padding: 16px 0 0; }
+.native-storefront .hero-flavour h2 { font-size: clamp(46px, 12vw, 80px); }
+.native-storefront .hero-stream {
+  top: 12%;
+  right: -36%;
+  width: 150%;
+  height: auto;
+  aspect-ratio: 1800 / 1410;
+}
+
+@keyframes trayn-phone-pack {
+  0%   { transform: translate(-50%, -50%) rotate(7deg); }
+  40%  { transform: translate(-57%, -80%) rotate(0deg) scale(1.18); }
+  88%, 100% { transform: translate(-69%, -45%) rotate(-6deg) scale(.88); }
+}
+@keyframes trayn-phone-opening {
+  0%, 8% { opacity: 1; }
+  30%, 100% { opacity: 0; }
+}
+@keyframes trayn-phone-flavour {
+  0%, 46% { opacity: 0; }
+  71%, 100% { opacity: 1; }
+}
+@keyframes trayn-phone-light {
+  0%, 49%, 84%, 100% { opacity: 0; }
+  57%, 76% { opacity: .7; }
+}
+@keyframes trayn-phone-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@supports (animation-timeline: view()) and (animation-range: contain) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
+    .native-storefront:not(.native-motion-off) .hero-story {
+      --hero-content: calc(100svh - var(--header-height));
+      --hero-stage: calc(100lvh - var(--header-height));
+      height: calc(var(--hero-stage) + clamp(560px, 105svh, 960px));
+      view-timeline-name: --trayn-hero;
+      view-timeline-axis: block;
+      /* Match the sticky stage even when the phone's browser bars change height. */
+      view-timeline-inset: var(--header-height) calc(100% - 100lvh);
+    }
+    .native-storefront:not(.native-motion-off) .hero-pin {
+      position: sticky;
+      top: var(--header-height);
+      height: var(--hero-stage);
+    }
+    .native-storefront:not(.native-motion-off) .hero-scene {
+      display: block;
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+      contain: paint;
+    }
+    .native-storefront:not(.native-motion-off) .hero-stream {
+      top: calc(5% - 34vw);
+      right: -56%;
+      width: 208%;
+    }
+    .native-storefront:not(.native-motion-off) :is(.hero-opening, .hero-flavour) {
+      position: absolute;
+      inset: calc(var(--hero-content) * .06) var(--gutter) auto;
+      width: auto;
+      padding: 0;
+      pointer-events: none;
+    }
+    .native-storefront:not(.native-motion-off) .hero-opening h1 { font-size: min(18vw, 10.4svh, 112px); }
+    .native-storefront:not(.native-motion-off) .hero-flavour h2 { font-size: min(13.5vw, 9svh, 80px); margin-bottom: 12px; }
+    .native-storefront:not(.native-motion-off) .hero-flavour .eyebrow { margin-bottom: 16px; }
+    .native-storefront:not(.native-motion-off) .hero-spec { position: static; margin: 10px 0 0; }
+    .native-storefront:not(.native-motion-off) .hero-spec > span:first-child { font-size: clamp(26px, 5svh, 40px); }
+    .native-storefront:not(.native-motion-off) :is(.hero-intro, .hero-spec > span:last-child, .hero-flavour .study-link) { display: none; }
+    .native-storefront:not(.native-motion-off) .hero-product {
+      position: absolute;
+      left: 56%;
+      top: calc(var(--hero-content) * .61);
+      height: min(calc(var(--hero-content) * .56), 116vw);
+      width: auto;
+      aspect-ratio: 2 / 3;
+    }
+    .native-storefront:not(.native-motion-off) .hero-product-pose { clip-path: none; }
+    .native-storefront:not(.native-motion-off) .hero-product .pouch-front { clip-path: url("#pouch-front-mask"); }
+    .native-storefront:not(.native-motion-off) .hero-light {
+      transform: none;
+      background: url("hero-pouch-highlight.webp") center / 100% 100% no-repeat;
+    }
+    /* Both hero chapters use this same Shop link. Its focus target stays in place. */
+    .native-storefront:not(.native-motion-off) .hero-scroll {
+      position: absolute;
+      z-index: 3;
+      top: calc(var(--hero-content) - 82px);
+      left: var(--gutter);
+      font-size: 13px;
+      text-decoration: underline;
+      text-underline-offset: .3em;
+    }
+    .native-storefront:not(.native-motion-off) .hero-scroll > span:last-child { display: none; }
+    .native-storefront:not(.native-motion-off) .hero-bottom {
+      top: calc(var(--hero-content) - 32px);
+      bottom: auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+    }
+    .native-storefront:not(.native-motion-off) .hero-bottom > span:first-child { display: none; }
+    .native-storefront:not(.native-motion-off) :is(.hero-product, .hero-opening, .hero-flavour, .hero-light, .hero-bottom i) {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --trayn-hero;
+      animation-range: contain;
+    }
+    .native-storefront:not(.native-motion-off) .hero-product { animation-name: trayn-phone-pack; animation-timing-function: ease-in-out; }
+    .native-storefront:not(.native-motion-off) .hero-opening { animation-name: trayn-phone-opening; }
+    .native-storefront:not(.native-motion-off) .hero-flavour { animation-name: trayn-phone-flavour; }
+    .native-storefront:not(.native-motion-off) .hero-light { animation-name: trayn-phone-light; }
+    .native-storefront:not(.native-motion-off) .hero-bottom i { animation-name: trayn-phone-progress; }
+  }
+}

@@ -1,10 +1,9 @@
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+let refreshDesktop;
 
-let pending;
+export function setMotionRefresh(refresh) {
+  refreshDesktop = refresh;
+}
+
 export function requestMotionRefresh() {
-  if (pending) return;
-  pending = requestAnimationFrame(() => {
-    pending = undefined;
-    ScrollTrigger.refresh(true);
-  });
+  refreshDesktop?.();
 }

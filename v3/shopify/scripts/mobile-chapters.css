@@ -1,0 +1,90 @@
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: contain) {
+    html.native-storefront:not(.native-motion-off) {
+      /* Cover 50% aligns the subject's center with the center of the usable screen.
+         Offset that point by scroll distance so even a 1px rule has time to draw. */
+      --chapter-insets: var(--header-height) max(0px, calc(100% - 100svh));
+      --chapter-range: cover calc(50% - 14svh) cover calc(50% + 12svh);
+
+      :is(.purchase-art, .mindset-poster, .packaging-art) {
+        view-timeline-inset: var(--chapter-insets);
+      }
+      .purchase-section--flavour .purchase-art {
+        view-timeline-name: --flavour-entry;
+      }
+      .purchase-section--flavour .purchase-art-stage {
+        animation: mobile-flavour-enter auto linear backwards;
+        animation-timeline: --flavour-entry;
+        animation-range: var(--chapter-range);
+      }
+      .purchase-section--flavour .purchase-art::after {
+        will-change: transform;
+      }
+
+      .mindset-poster {
+        view-timeline-name: --mindset-entry;
+      }
+      .mindset-word {
+        animation: mobile-word-enter auto linear backwards;
+        animation-timeline: --mindset-entry;
+        animation-range: var(--chapter-range);
+      }
+      .mindset-get { --word-offset: -18vw; }
+      .mindset-built { --word-offset: 18vw; }
+
+      .packaging-art {
+        view-timeline-name: --pack-entry;
+      }
+      .packaging-reveal {
+        animation: mobile-pack-reveal auto linear backwards;
+        animation-timeline: --pack-entry;
+        animation-range: var(--chapter-range);
+      }
+
+      .faq-rule {
+        animation: mobile-rule-enter auto linear backwards;
+        animation-timeline: view(block var(--chapter-insets));
+        animation-range: var(--chapter-range);
+      }
+      .contact-seam {
+        view-timeline-name: --contact-entry;
+        view-timeline-inset: 0 max(0px, calc(100% - 100svh));
+        /* The wide footer is shorter. Cap the travel by the content below the seam. */
+        --seam-start: min(31svh, 270px);
+        --seam-end: min(45svh, 395px);
+        @media (min-width: 900px) {
+          --seam-start: min(31svh, 200px);
+          --seam-end: min(45svh, 315px);
+        }
+      }
+      .contact-seam i {
+        animation: mobile-rule-enter auto linear backwards;
+        animation-timeline: --contact-entry;
+        animation-range: cover var(--seam-start) cover var(--seam-end);
+      }
+      .purchase-section--flavour:focus-within .purchase-art-stage,
+      .chapter-packaging:focus-within .packaging-reveal,
+      .faq-list details:is(:focus-within, [open]) .faq-rule,
+      .contact-email:focus-visible .contact-seam i {
+        animation: none;
+      }
+    }
+  }
+}
+
+@keyframes mobile-flavour-enter {
+  from { transform: translateX(14px) rotate(-1deg) scale(1.04); }
+  to { transform: none; }
+}
+@keyframes mobile-word-enter {
+  from { transform: translateX(var(--word-offset)); }
+  to { transform: none; }
+}
+@keyframes mobile-pack-reveal {
+  from { transform: scale(1.24); }
+  to { transform: none; }
+}
+@keyframes mobile-rule-enter {
+  from { transform: scaleX(.12); }
+  to { transform: scaleX(1); }
+}

@@ -1,3 +1,9 @@
+# Mobile scroll publication — 9 December 2026
+
+**TRAYN V3 — Mobile Scroll Review** (theme `194626879776`) is live on [traynnutrition.com](https://traynnutrition.com/). All 77 theme files matched the reviewed version before publication. Shopify confirmed the new theme as `MAIN` and retained the previous **Hero and Sale Pricing** theme (`194531819808`) as unpublished.
+
+Fresh desktop Chrome and iPhone 16 Pro WebKit sessions verified the public homepage and product page, the ₹2,499 sale price against ₹2,999, and the product and cart controls. The mobile check verified that “Know Your Pack” stays solid red while scrolling in either direction and that the other 11 chapter effects still animate in view.
+
 # Hero and sale pricing publication — 7 December 2026
 
 Shopify published **TRAYN V3 — Hero and Sale Pricing** (theme `194531819808`) to [traynnutrition.com](https://traynnutrition.com/). Shopify Admin confirmed the `MAIN` role at 11:37 IST and retained **TRAYN V3 — Refined Header and SEO** (`192866746656`) as an unpublished rollback theme.
