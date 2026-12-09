@@ -4,7 +4,10 @@ import {readFile} from 'node:fs/promises';
 import {createRenderer} from '../scripts/preview.mjs';
 import {parseShopifyJson} from '../scripts/shopify-json.mjs';
 
-const jsonLd=html=>[...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].map(match=>JSON.parse(match[1]));
+const jsonLd=html=>[...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].flatMap(match=>{
+ const data=JSON.parse(match[1]);
+ return data['@graph'] || [data];
+});
 const meta=(html,name)=>html.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`))?.[1];
 const make=()=>{const renderer=createRenderer();renderer.globals.shop.url='https://theme.test';return renderer;};
 
@@ -63,7 +66,7 @@ test('approved native product media and descriptions flow to page previews and n
  const schema=jsonLd(html).find(item=>item['@type']==='Product');
  assert.equal(schema.image,p.featured_image.src);
  assert.equal(schema.description,'Owner approved fixture description.');
- assert.equal(schema.offers.price,'3299.00');assert.equal(schema.offers.priceCurrency,'INR');
+ assert.equal(schema.offers.price,'2499.00');assert.equal(schema.offers.priceCurrency,'INR');
  assert.match(schema.offers.availability,/OutOfStock$/);
  // Production uses the platform filter, not the fixture approximation above.
  assert.match(await readFile('sections/main-product.liquid','utf8'),/product \| structured_data/);
@@ -76,6 +79,26 @@ test('missing retail facts never turn campaign art into product schema or invent
  assert.doesNotMatch(meta(html,'description'),/500|23 g|isolate|tested|certified/i);
  assert.equal(meta(html,'twitter:card'),'summary');
  assert.doesNotMatch(html,/Shipping policy ↗|Returns policy ↗|Terms of service ↗/);
+});
+
+test('the regular price extends the same native sale offer without replacing its active price',async()=>{
+ const renderer=make();
+ const variant=renderer.globals.product.variants[0];
+ for(const [regular,expected] of [[299900,2999],[299950,2999.50],[249900,null],[240000,null],[null,null]]){
+  variant.compare_at_price=regular;
+  const nodes=jsonLd(await renderer.renderPage('product'));
+  const products=nodes.filter(node=>node['@type']==='Product');
+  assert.equal(products.length,1);
+  const offer=products[0].offers;
+  assert.equal(offer['@id'],'/products/trayn-whey-rich-chocolate?variant=51737000116512#offer');
+  assert.equal(offer.price,'2499.00');
+  const extensions=nodes.filter(node=>node.priceSpecification);
+  if(expected===null){assert.equal(extensions.length,0);continue;}
+  assert.deepEqual(extensions,[{
+   '@id':offer['@id'],
+   priceSpecification:{'@type':'UnitPriceSpecification',priceType:'https://schema.org/StrikethroughPrice',price:expected,priceCurrency:offer.priceCurrency}
+  }]);
+ }
 });
 
 test('approved detail blocks require both explicit approval and matching product identity',async()=>{
@@ -127,7 +150,7 @@ test('prepared retail content carries the exact approved tables and ordered medi
  const tables=[...label.matchAll(/<table>[\s\S]*?<\/table>/g)].map(m=>m[0].replaceAll(/ data-basis="[^"]*"/g,''));
  assert.equal(tables.length,4);for(const table of tables)assert.ok(p.description.includes(table),'Original label table must be preserved exactly');
  assert.ok(p.media.slice(1).every(m=>m.preview_image.src.includes('manufacturer-blank')));
- assert.equal(p.variants[0].available,false);assert.equal(p.variants[0].price,329900);
+ assert.equal(p.variants[0].available,false);assert.equal(p.variants[0].price,249900);
  assert.match(meta(html,'description'),/dry basis/);assert.doesNotMatch(meta(html,'description'),/certified|lab-tested|isolate/i);
  const collection=await renderer.renderPage('collection');assert.doesNotMatch(collection,/Vanilla|Mocha|Cookies/);
 });

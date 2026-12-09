@@ -8,10 +8,11 @@ import { resolve, extname, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseShopifyJson } from './shopify-json.mjs';
 import { applyRetailContent } from './retail-preview-data.mjs';
-export const productFixture={id:10331931017504,title:'TRAYN Whey Belgian Chocolate',handle:'trayn-whey-rich-chocolate',url:'/products/trayn-whey-rich-chocolate',description:'',media:[],available:false,has_only_default_variant:true,requires_selling_plan:false,variants:[{id:51737000116512,title:'Default Title',price:329900,available:false,quantity_rule:{min:1,increment:1,max:null}}]};
+export const productFixture={id:10331931017504,title:'TRAYN Whey Belgian Chocolate',handle:'trayn-whey-rich-chocolate',url:'/products/trayn-whey-rich-chocolate',description:'',media:[],available:false,has_only_default_variant:true,requires_selling_plan:false,variants:[{id:51737000116512,title:'Default Title',price:249900,compare_at_price:299900,available:false,quantity_rule:{min:1,increment:1,max:null}}]};
 productFixture.selected_or_first_available_variant=productFixture.variants[0];
 export function createRenderer({available=false,currency='INR',retailContent=false}={}) {
  const p=structuredClone(productFixture);p.available=available;p.variants[0].available=available;p.selected_or_first_available_variant=p.variants[0];
+ for(const variant of p.variants) variant.url=`${p.url}?variant=${variant.id}`;
  if(retailContent)applyRetailContent(p);
  const cart={item_count:0,items:[],currency:{iso_code:currency},total_price:0,taxes_included:false,cart_level_discount_applications:[]};
  const collection={title:'TRAYN Whey Collection',url:'/collections/trayn-whey-collection',description:'',products:[p],products_count:1};
@@ -32,7 +33,7 @@ export function createRenderer({available=false,currency='INR',retailContent=fal
  engine.registerFilter('structured_data',value=>{
   if(value===globals.article)return JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:value.title,author:{'@type':'Person',name:value.author},datePublished:value.published_at}).replaceAll('<','\\u003c');
   const variant=value.selected_or_first_available_variant||value.variants[0];
-  const schema={'@context':'https://schema.org','@type':'Product',name:value.title,description:(value.description||'').replace(/<[^>]*>/g,''),offers:{'@type':'Offer',price:(variant.price/100).toFixed(2),priceCurrency:currency,availability:`https://schema.org/${variant.available?'InStock':'OutOfStock'}`,url:new URL(value.url,globals.shop.url).href}};
+  const schema={'@context':'https://schema.org','@type':'Product','@id':value.url+'#product',name:value.title,description:(value.description||'').replace(/<[^>]*>/g,''),offers:{'@type':'Offer','@id':variant.url+'#offer',price:(variant.price/100).toFixed(2),priceCurrency:currency,availability:`https://schema.org/${variant.available?'InStock':'OutOfStock'}`,url:new URL(variant.url,globals.shop.url).href}};
   if(value.featured_image?.src)schema.image=new URL(value.featured_image.src,globals.shop.url).href;
   return JSON.stringify(schema).replaceAll('<','\\u003c');
  });

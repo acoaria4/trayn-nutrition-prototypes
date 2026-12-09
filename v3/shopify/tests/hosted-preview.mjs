@@ -5,12 +5,33 @@ import {mkdir} from 'node:fs/promises';
 const preview=process.env.SHOPIFY_TEST_URL || 'https://trayn-nutrition.myshopify.com?preview_theme_id=192540770592';
 const expectedRole=process.env.SHOPIFY_TEST_ROLE || 'unpublished';
 const expectedTheme=Number(process.env.SHOPIFY_TEST_THEME_ID || 192540770592);
+const chromeOptions=process.platform==='win32' || process.platform==='darwin' ? {channel:'chrome'} : {};
 await mkdir('artifacts',{recursive:true});
 async function checkAvailability(page) {
  const expected=await page.locator('[data-product-form]').evaluate(form=>form.querySelector('[data-variant-select]').selectedOptions[0].dataset.available!=='true' || form.dataset.requiresSellingPlan==='true');
  assert.equal(await page.locator('[data-add-button]').isDisabled(),expected);
 }
-for(const [name,engine,options,width,height] of [['desktop',chromium,{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'},1280,650],['mobile',webkit,{},390,844]]) {
+async function checkBelgianSale(page, checkOffer=false) {
+ const panel=page.locator('[data-product-price]');
+ const prices=await panel.evaluate(el=>{
+  const original=el.querySelector('s'),sale=el.querySelector('.price-current');
+  const amount=node=>Number(node.textContent.match(/\d[\d,]*(?:\.\d+)?/)[0].replaceAll(',',''));
+  return {regular:amount(original),sale:amount(sale.querySelector('[data-payable-amount]')),decoration:getComputedStyle(original).textDecorationLine,color:getComputedStyle(sale).color,weight:Number(getComputedStyle(sale).fontWeight)};
+ });
+ assert.deepEqual(prices,{regular:2999,sale:2499,decoration:'line-through',color:'rgb(248, 32, 48)',weight:800});
+ if(!checkOffer)return;
+ const nodes=await page.locator('script[type="application/ld+json"]').evaluateAll(tags=>tags.flatMap(tag=>{const data=JSON.parse(tag.textContent);return data['@graph'] || [data];}));
+ const product=nodes.find(node=>node['@type']==='Product');
+ const offer=[product?.offers].flat().find(item=>item?.['@id']?.includes('variant=51737000116512#offer'));
+ assert.ok(offer,'The Belgian Chocolate variant must have a native Shopify offer');
+ assert.equal(Number(offer.price),2499);
+ assert.equal(offer.priceCurrency,'INR');
+ const regular=nodes.find(node=>node['@id']===offer['@id'] && node.priceSpecification)?.priceSpecification;
+ assert.equal(regular?.priceType,'https://schema.org/StrikethroughPrice');
+ assert.equal(Number(regular.price),2999);
+ assert.equal(regular.priceCurrency,offer.priceCurrency);
+}
+for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptions,1280,650],['mobile',webkit,{},390,844]]) {
  if(process.env.SHOPIFY_TEST_DEVICE && process.env.SHOPIFY_TEST_DEVICE!==name) continue;
  const browser=await engine.launch({...options,headless:true});
  try {
@@ -22,9 +43,18 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,{executable
   });
   page.on('response',r=>{if(r.status()>=400 && /\/assets\/(trayn|barlow|manrope|belgian|tension)/.test(r.url()))badAssets.push(r.url());});
   const response=await page.goto(preview,{waitUntil:'domcontentloaded'});assert.equal(response.status(),200);
-  await page.waitForFunction(()=>document.querySelector('.hero-story')?.dataset.scrollDistance==='2040');
+  await page.waitForFunction(()=>Number(document.querySelector('.hero-story')?.dataset.scrollDistance)>0);
+  if(width>=900)assert.ok(Math.abs(Number(await page.locator('.hero-story').getAttribute('data-scroll-distance'))-2040)<1);
   assert.equal(await page.evaluate(()=>Shopify.theme.id),expectedTheme);
   assert.equal(await page.evaluate(()=>Shopify.theme.role),expectedRole);
+  if(process.env.SHOPIFY_TEST_INR_SALE==='1') {
+   await checkBelgianSale(page);
+   if(width<900) {
+    const hero=page.locator('.hero-story');
+    assert.equal(await hero.locator('.hero-stream img').evaluate(el=>new URL(el.currentSrc).pathname.endsWith('/hero-slipstream-mobile.svg')),true);
+    assert.ok(Math.abs(Number(await hero.getAttribute('data-scroll-distance'))-height*1.45)<=1);
+   }
+  }
   if(process.env.SHOPIFY_TEST_BRAND_CART==='1') {
    assert.equal(await page.locator('body').getAttribute('data-local-preview'),null);
    assert.equal(await page.locator('[data-checkout]').isDisabled(),false);
@@ -106,7 +136,7 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,{executable
     await page.locator('[data-product-form] [data-quantity-adjust="-1"]').click();assert.equal(Number(await input.inputValue()),initial);
    }
    const expectedPrice=await page.locator('[data-variant-select]').evaluate(el=>el.selectedOptions[0].dataset.price);
-   assert.equal((await page.locator('[data-product-price]').innerText()).trim(),expectedPrice);
+   assert.equal((await page.locator('[data-product-price] [data-payable-amount]').innerText()).trim(),expectedPrice);
   }
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.screenshot({path:`artifacts/shopify-${name}-purchase.png`});
@@ -131,6 +161,7 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,{executable
   if(width<900){await page.getByRole('radio',{name:'Per 100 g',exact:true}).check();assert.ok(await page.locator('#full-nutrition [data-basis="100g"]').first().isVisible());}
   await page.goto(new URL('/products/trayn-whey-rich-chocolate',page.url()).href,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.querySelector('[data-purchase]')?.dataset.commerceReady==='true');
+  if(process.env.SHOPIFY_TEST_INR_SALE==='1')await checkBelgianSale(page,true);
   assert.equal(await page.locator('.hero-story').count(),0);assert.match(await page.locator('h1').innerText(),/TRAYN WHEY BELGIAN CHOCOLATE/);
   await checkAvailability(page);
   assert.deepEqual(errors,[]);assert.deepEqual(badAssets,[]);

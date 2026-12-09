@@ -5,11 +5,14 @@ import { chromium,webkit } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {createRenderer} from '../scripts/preview.mjs';
 const chromeOptions={...(process.env.PLAYWRIGHT_CHROME_PATH?{executablePath:process.env.PLAYWRIGHT_CHROME_PATH}:process.platform==='darwin'?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}:process.platform==='win32'?{channel:'chrome'}:{}),headless:true};
-async function mockPage(browser,{width=1280,available=true,failAdd=false,failSection=false,pageType='index',js=true,height=844,reducedMotion='no-preference',mobile=false,retailContent=false,quantityRule={min:1,increment:1,max:null}}={}) {
+async function mockPage(browser,{width=1280,available=true,failAdd=false,failSection=false,pageType='index',js=true,height=844,reducedMotion='no-preference',mobile=false,retailContent=false,quantityRule={min:1,increment:1,max:null},additionalVariants=[]}={}) {
  const renderer=createRenderer({available,retailContent});renderer.globals.product.variants[0].quantity_rule=quantityRule;let count=0,adds=0,changes=[];
+ const product=renderer.globals.product;
+ const variant=product.variants[0];
+ if(additionalVariants.length){product.has_only_default_variant=false;product.variants.push(...additionalVariants);}
  const context=await browser.newContext({viewport:{width,height},javaScriptEnabled:js,reducedMotion,isMobile:mobile,hasTouch:mobile});
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
- const setCart=()=>{const cart={item_count:count,total_price:count*329900,currency:{iso_code:'INR'},cart_level_discount_applications:[],items:count?[{key:'test-key:abc',product:{title:'TRAYN Whey Belgian Chocolate',handle:'trayn-whey-rich-chocolate',has_only_default_variant:true},variant:{title:'Default Title',quantity_rule:quantityRule},quantity:count,url:'/products/trayn-whey-rich-chocolate',final_line_price:count*329900,properties:[],line_level_discount_allocations:[]}]:[]};Object.assign(renderer.globals.cart,cart);return cart;};
+ const setCart=()=>{const cart={item_count:count,total_price:count*variant.price,currency:{iso_code:'INR'},cart_level_discount_applications:[],items:count?[{key:'test-key:abc',product,variant,quantity:count,url:product.url,final_line_price:count*variant.price,properties:[],line_level_discount_allocations:[]}]:[]};Object.assign(renderer.globals.cart,cart);return cart;};
  await context.route('https://theme.test/**',async route=>{
   const request=route.request(),url=new URL(request.url());
   if(url.pathname.startsWith('/assets/')) {const name=url.pathname.split('/').at(-1);const type=name.endsWith('.css')?'text/css':name.endsWith('.js')?'text/javascript':name.endsWith('.woff2')?'font/woff2':name.endsWith('.svg')?'image/svg+xml':name.endsWith('.webp')?'image/webp':'application/octet-stream';return route.fulfill({body:await readFile(`assets/${name}`),contentType:type});}
@@ -28,7 +31,8 @@ for(const [name,engine,options,width] of [['desktop',chromium,chromeOptions,1440
   const browser=await engine.launch(options);
   try {
    const {page,context,errors,state}=await mockPage(browser,{width});
-   await page.waitForFunction(()=>document.querySelector('.hero-story').dataset.scrollDistance==='2040');
+   await page.waitForFunction(()=>Number(document.querySelector('.hero-story').dataset.scrollDistance)>0);
+   if(width>=900)assert.equal(await page.locator('.hero-story').getAttribute('data-scroll-distance'),'2040');
    assert.equal(await page.locator('html.lenis').count(),width>=900?1:0);
    await page.waitForFunction(()=>document.querySelector('.hero-stream img')?.naturalWidth>0);
    await page.evaluate(()=>document.fonts.ready);
@@ -213,7 +217,7 @@ test('desktop wheel interpolation, reversal, keyboard, anchors and modal scroll 
   const frames=await page.evaluate(()=>window.wheelFrames);
   assert.ok(new Set(frames.map(Math.round)).size>10,JSON.stringify(frames));
   assert.ok(Math.abs((await page.evaluate(()=>scrollY))-360)<2);
-  assert.ok(Math.max(...frames.slice(1).map((y,i)=>Math.abs(y-frames[i])))<150);
+  assert.ok(Math.max(...frames.slice(1).map((y,i)=>Math.abs(y-frames[i])))<150,JSON.stringify(frames));
   await page.mouse.wheel(0,240);await page.waitForTimeout(50);await page.mouse.wheel(0,-360);await page.waitForTimeout(700);
   assert.ok(Math.abs((await page.evaluate(()=>scrollY))-240)<2);
   await page.mouse.wheel(0,240);await page.keyboard.press('Home');await page.waitForTimeout(500);
@@ -267,7 +271,7 @@ for(const [name,engine,options,width] of [['desktop',chromium,chromeOptions,1280
    await page.waitForFunction(()=>document.querySelector('[data-cart-count]').textContent==='5');
    assert.equal(state().count,5);assert.ok(await page.locator('.cart-item-media--flavour img').isVisible());
    assert.ok(await page.locator('[data-view-cart]').isVisible());assert.ok(await page.locator('[data-checkout]').isVisible());
-   assert.equal(await page.locator('.cart-totals strong').innerText(),'₹16,495');
+   assert.equal(await page.locator('.cart-totals strong').innerText(),'₹12,495');
    const checkout=await page.locator('[data-checkout]').boundingBox();assert.ok(checkout.y>=0&&checkout.y+checkout.height<=(width<900?600:844));
    const cartQuantity=page.locator('[data-cart-quantity]');
    await cartQuantity.fill('4');assert.equal(await cartQuantity.evaluate(el=>el.validationMessage),'Minimum quantity: 5');
@@ -307,7 +311,53 @@ test('TRAYN Nutrition website naming and Shopify amount formatting retain fracti
   const html=await renderer.renderPage();
   assert.match(html,/<title>Premium Whey Protein \| TRAYN Nutrition<\/title>/);
   assert.match(html,/<meta property="og:site_name" content="TRAYN Nutrition">/);
-  assert.equal(html.match(/data-product-price>([\s\S]*?)<\/p>/)[1].trim(),expected);
+  assert.equal(html.match(/data-payable-amount>([^<]*)<\/span>/)[1].trim(),expected);
+ }
+});
+
+test('sale and regular variant prices stay consistent in the product controls and mobile bar',async()=>{
+ const browser=await chromium.launch(chromeOptions);
+ try {
+  const additionalVariants=[{id:1001,title:'Regular price fixture',price:299900,compare_at_price:299900,available:true,quantity_rule:{min:1,increment:1}}];
+  const {page}=await mockPage(browser,{width:320,height:640,mobile:true,pageType:'product',additionalVariants});
+  const panels=page.locator('[data-product-price], [data-mobile-price]');
+  const select=page.locator('[data-variant-select]');
+  for(const sale of [true,false,true]) {
+   await select.selectOption(sale?'51737000116512':'1001');
+   for(const panel of await panels.all()) {
+    const original=panel.locator('.price-original');
+    assert.equal(await original.evaluate(el=>el.hidden),!sale);
+    assert.equal(await original.locator('s').textContent(),sale?'₹2,999':'');
+    assert.equal(await panel.locator('[data-payable-amount]').textContent(),sale?'₹2,499':'₹2,999');
+    if(sale){
+     assert.equal(await original.locator('s').evaluate(el=>getComputedStyle(el).textDecorationLine),'line-through');
+     const current=await panel.locator('.price-current').evaluate(el=>[getComputedStyle(el).color,getComputedStyle(el).fontWeight]);
+     assert.deepEqual(current,['rgb(248, 32, 48)','800']);
+    }
+   }
+  }
+  await page.locator('[name=quantity]').fill('2');
+  await page.locator('[data-add-button]').click();
+  const cartLine=page.locator('#cart-drawer .cart-item-price');
+  await cartLine.waitFor();
+  assert.equal(await cartLine.locator('s').textContent(),'₹5,998');
+  assert.equal(await cartLine.locator('[data-payable-amount]').textContent(),'₹4,998');
+  assert.equal(await page.locator('#cart-drawer .cart-totals strong').textContent(),'₹4,998');
+ } finally {await browser.close();}
+});
+
+test('server-rendered homepage, product and collection prices expose the native sale before scripts run',async()=>{
+ const renderer=createRenderer();
+ for(const template of ['index','product','collection']){
+  const html=await renderer.renderPage(template);
+  assert.match(html,/<span class="price-original">\s*<span class="price-label">Regular price<\/span>\s*<s>₹2,999<\/s>/);
+  assert.match(html,/<strong class="price-current">\s*<span class="price-label">Sale price<\/span>\s*<span data-payable-amount>₹2,499<\/span>/);
+ }
+ for(const regular of [null,249900,200000]){
+  renderer.globals.product.variants[0].compare_at_price=regular;
+  const html=await renderer.renderPage('product');
+  assert.match(html,/<span class="price-original" hidden>/);
+  assert.match(html,/<span class="price-label" hidden>Sale price<\/span>/);
  }
 });
 
@@ -317,21 +367,33 @@ for(const [name,engine,options,width,height] of [['Chrome phone',chromium,chrome
   try {
    const {page,errors}=await mockPage(browser,{width,height,mobile:true});
    await page.evaluate(()=>document.fonts.ready);
-   await page.waitForFunction(()=>document.querySelector('.hero-story').dataset.scrollEnd);
+   await page.waitForFunction(()=>{
+    const story=document.querySelector('.hero-story');
+    return story.dataset.scrollEnd && Math.abs(Number(story.dataset.scrollStart)-(story.getBoundingClientRect().top+scrollY-document.querySelector('.study-header').offsetHeight))<1;
+   });
    const interval=await page.locator('.hero-story').evaluate(el=>({start:Number(el.dataset.scrollStart),end:Number(el.dataset.scrollEnd)}));
-   assert.equal(interval.end-interval.start,2040);
+   const distance=interval.end-interval.start;
+   assert.ok(Math.abs(distance-Math.max(580,Math.min(1320,height*1.45)))<=1);
    assert.equal(await page.locator('.hero-pin').evaluate(el=>getComputedStyle(el).position),'sticky');
    const poses=[];
-   for(const phase of [.2,.55,.9,.35]) {
-    await page.evaluate(y=>scrollTo(0,y),interval.start+2040*phase);await page.waitForTimeout(100);
-    const state=await page.locator('.hero-story').evaluate(el=>({progress:Number(el.dataset.heroProgress),pin:el.querySelector('.hero-pin').getBoundingClientRect().top,header:document.querySelector('.study-header').offsetHeight,pouch:getComputedStyle(el.querySelector('.hero-product')).transform,stream:getComputedStyle(el.querySelector('.hero-stream')).transform,light:Number(getComputedStyle(el.querySelector('.hero-light')).opacity)}));
-    assert.ok(Math.abs(state.progress-phase)<.01);
+   for(const phase of [.1,.4,.55,.87,.4,.1]) {
+    await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),interval.start+distance*phase);
+    await page.waitForFunction(phase=>Math.abs(Number(document.querySelector('.hero-story').dataset.heroProgress)-phase)<.01,phase);
+    const state=await page.locator('.hero-story').evaluate(el=>{
+     const box=el.querySelector('.hero-product-pose').getBoundingClientRect();
+     return {centerX:box.x+box.width/2,centerY:box.y+box.height/2,pin:el.querySelector('.hero-pin').getBoundingClientRect().top,header:document.querySelector('.study-header').offsetHeight,stream:getComputedStyle(el.querySelector('.hero-stream')).transform,light:Number(getComputedStyle(el.querySelector('.hero-light')).opacity),openingInert:el.querySelector('.hero-scroll').inert,flavourInert:el.querySelector('.hero-flavour').inert};
+    });
     assert.ok(Math.abs(state.pin-state.header)<1);
-    if(phase===.2)assert.equal(state.light,0);
+    if(phase===.1)assert.equal(state.light,0);
     if(phase===.55)assert.ok(state.light>.3);
+    assert.equal(state.openingInert,phase>.26);
+    assert.equal(state.flavourInert,phase<.65);
     poses.push(state);
    }
-   assert.notEqual(poses[0].pouch,poses[1].pouch);
+   assert.ok(poses[0].centerY-poses[1].centerY>(height-poses[0].header)*.12,'Pouch lifts into a close-up');
+   assert.ok(poses[3].centerY-poses[1].centerY>(height-poses[0].header)*.17,'Pouch clears the arriving flavour copy');
+   assert.ok(poses[0].centerX-poses[3].centerX>width*.1,'Opening and flavour positions are distinct');
+   assert.ok(Math.abs(poses[1].centerY-poses[4].centerY)<1 && Math.abs(poses[0].centerX-poses[5].centerX)<1,'Reverse scroll restores both poses');
    assert.notEqual(poses[0].stream,poses[1].stream);
    if(engine===chromium) {
     const session=await page.context().newCDPSession(page);
@@ -341,7 +403,7 @@ for(const [name,engine,options,width,height] of [['Chrome phone',chromium,chrome
     assert.equal(await page.locator('.hero-pin').evaluate(el=>el.offsetHeight),originalHeight);
     const content=await page.locator('.hero-product').evaluate(el=>({height:el.offsetHeight,viewport:innerHeight,header:document.querySelector('.study-header').offsetHeight}));
     assert.ok(Math.abs(content.height-(content.viewport-content.header-100)*.56)<1);
-    assert.equal(await page.locator('.hero-story').evaluate(el=>Number(el.dataset.scrollEnd)-Number(el.dataset.scrollStart)),2040);
+    assert.equal(await page.locator('.hero-story').evaluate(el=>Number(el.dataset.scrollEnd)-Number(el.dataset.scrollStart)),distance);
     await session.send('Emulation.setSmallViewportHeightDifferenceOverride',{difference:0});
     await page.waitForTimeout(100);
    }

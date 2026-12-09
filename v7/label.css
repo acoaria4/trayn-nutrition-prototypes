@@ -1,0 +1,233 @@
+html:has(.whey-label-dialog[open]) {
+  overflow: hidden;
+}
+
+.whey-label-dialog {
+  --wl-paper: #f4f1eb;
+  --wl-ink: #1b1918;
+  --wl-rule: #d0ccc5;
+  --wl-red: #9d1825;
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: min(44rem, calc(100% - 2rem));
+  max-width: none;
+  height: min(46rem, 88vh);
+  height: min(46rem, 88dvh);
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  border: 0;
+  border-radius: 3px;
+  background: var(--wl-paper);
+  color: var(--wl-ink);
+  box-shadow: 0 2rem 5rem #0006;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  line-height: 1.5;
+  color-scheme: light;
+  overflow: hidden;
+}
+
+.whey-label-dialog[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.whey-label-dialog::backdrop {
+  background: rgb(12 10 9 / 78%);
+}
+
+.whey-label-dialog * {
+  box-sizing: border-box;
+}
+
+.whey-label-dialog :is(a, button, summary):focus-visible,
+.whey-label-dialog .wl-panel:focus-visible {
+  outline: 2px solid #c52736;
+  outline-offset: -3px;
+}
+
+.whey-label-dialog .wl-head {
+  position: static;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem clamp(1rem, 4vw, 2.25rem);
+  background: #151414;
+  color: var(--wl-paper);
+}
+
+.wl-head p {
+  margin: 0 0 .35rem;
+  font-size: .74rem;
+  font-weight: 550;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: #d0bbb7;
+}
+
+.wl-head h2 {
+  margin: 0;
+  font: inherit;
+  font-size: clamp(1.45rem, 4vw, 2.4rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -.04em;
+}
+
+.whey-label-dialog button {
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.whey-label-dialog .wl-close {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid #716563;
+  border-radius: 50%;
+  font: 300 1.6rem/1 Arial, sans-serif;
+}
+
+.wl-close:hover {
+  background: #3a3030;
+}
+
+.wl-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--wl-rule);
+}
+
+.wl-tabs [role="tab"] {
+  min-height: 3.1rem;
+  padding: .35rem;
+  border-bottom: 3px solid transparent;
+  font-size: clamp(.78rem, 2.5vw, .93rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.wl-tabs [aria-selected="true"] {
+  border-bottom-color: var(--wl-red);
+  color: var(--wl-red);
+}
+
+.wl-panel {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #a69f97 var(--wl-paper);
+  padding: 1.5rem clamp(1rem, 4vw, 2.25rem) 2rem;
+  color: var(--wl-ink);
+  line-height: 1.55;
+}
+
+.wl-panel[hidden] { display: none; }
+.wl-panel p { margin: 0 0 1.2rem; }
+.wl-panel h3 { margin: 1.5rem 0 .5rem; font-size: 1.16rem; font-weight: 650; }
+.wl-panel h3:first-child { margin-top: 0; }
+.wl-panel :is(ul, ol) { padding-inline-start: 1.5rem; margin: 0 0 1.25rem; }
+.wl-panel ul { list-style: disc; }
+.wl-panel ol { list-style: decimal; }
+.wl-panel li { margin: .4rem 0; }
+.wl-panel .wl-allergen { color: var(--wl-red); }
+
+.wl-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(.82rem, 2vw, .95rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.wl-panel caption {
+  padding-bottom: .6rem;
+  text-align: left;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.wl-panel :is(td, th) {
+  padding: .55rem .3rem;
+  border-bottom: 1px solid var(--wl-rule);
+  text-align: right;
+}
+
+.wl-panel thead th {
+  border-bottom-color: var(--wl-ink);
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+.wl-panel tr > :first-child { text-align: left; padding-left: 0; }
+.wl-panel tr > :last-child { padding-right: 0; }
+.wl-panel th[scope="row"] { font-weight: 500; }
+.wl-unit { font-size: .85em; color: #645b55; }
+
+.wl-amino { margin-top: 1.3rem; }
+.wl-amino summary {
+  width: fit-content;
+  padding: .55rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wl-amino table { margin-top: 1.25rem; }
+.wl-original { color: var(--wl-red); font-weight: 600; text-decoration: underline; }
+.wl-artwork { display: block; width: 100%; height: auto; margin: 1rem 0 0; }
+
+.whey-label-dialog .wl-foot {
+  padding: .75rem clamp(1rem, 4vw, 2.25rem);
+  border-top: 1px solid var(--wl-rule);
+  background: var(--wl-paper);
+}
+
+.wl-foot a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: fit-content;
+  gap: 2rem;
+  min-height: 2.75rem;
+  padding: .55rem 1.1rem;
+  background: var(--wl-red);
+  color: #fff;
+  font-size: .91rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.wl-foot a:hover { background: #781420; }
+.whey-label-dialog .wl-foot a:focus-visible { outline-color: white; }
+
+.wl-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 32rem) {
+  .whey-label-dialog {
+    width: calc(100% - 1rem);
+    height: calc(100% - 1rem);
+    height: calc(100dvh - 1rem);
+  }
+  .whey-label-dialog .wl-head { padding-block: 1rem; }
+}
+
+@media (max-height: 27rem) {
+  .whey-label-dialog { height: calc(100% - 1rem); }
+  .whey-label-dialog .wl-head, .whey-label-dialog .wl-foot { padding-block: .45rem; }
+}

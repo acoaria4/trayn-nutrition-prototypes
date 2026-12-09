@@ -85,10 +85,17 @@ function prepareForms(root=document) {
     const button=form.querySelector('[data-add-button]');
     const status=form.querySelector('[data-purchase-status]');
     const sticky=panel.nextElementSibling?.matches('[data-mobile-purchase]') ? panel.nextElementSibling : null;
+    const priceDisplays=[panel.querySelector('[data-product-price]'),sticky?.querySelector('[data-mobile-price]')].filter(Boolean);
     const update = () => {
       const option=select.selectedOptions[0];
       const available=option.dataset.available==='true' && form.dataset.requiresSellingPlan!=='true';
-      panel.querySelector('[data-product-price]').textContent=option.dataset.price;
+      for(const display of priceDisplays) {
+        const original=display.querySelector('.price-original');
+        original.hidden=!option.dataset.regularPrice;
+        original.querySelector('s').textContent=option.dataset.regularPrice;
+        display.querySelector('.price-current .price-label').hidden=original.hidden;
+        display.querySelector('[data-payable-amount]').textContent=option.dataset.price;
+      }
       button.disabled=!available;
       button.querySelector('[data-add-label]').textContent=available?'Add to Cart':'Sold Out';
       quantity.min=option.dataset.min || '1';
@@ -97,7 +104,6 @@ function prepareForms(root=document) {
       quantity.value=quantity.min;
       updateQuantityControls(quantity.closest('[data-quantity-stepper]'));
       if(sticky) {
-        sticky.querySelector('[data-mobile-price]').textContent=option.dataset.price;
         sticky.querySelector('button').disabled=!available;
         sticky.querySelector('[data-add-label]').textContent=available?'Add to Cart':'Sold Out';
       }

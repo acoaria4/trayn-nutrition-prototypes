@@ -1,0 +1,15 @@
+{% doc %}
+  Displays the payable amount and, for a sale, the higher regular amount.
+  @param {number} amount - Payable amount in Shopify currency subunits.
+  @param {number} [regular_amount] - Regular amount in the same currency and quantity.
+{% enddoc %}
+{%- assign on_sale = false -%}
+{%- if regular_amount != blank and regular_amount > amount -%}{%- assign on_sale = true -%}{%- endif -%}
+<span class="price-original"{% unless on_sale %} hidden{% endunless %}>
+  <span class="price-label">{{ 'products.product.regular_price' | t }}</span>
+  <s>{% if on_sale %}{% render 'price', amount: regular_amount %}{% endif %}</s>
+</span>
+<strong class="price-current">
+  <span class="price-label"{% unless on_sale %} hidden{% endunless %}>{{ 'products.product.sale_price' | t }}</span>
+  <span data-payable-amount>{% render 'price', amount: amount %}</span>
+</strong>

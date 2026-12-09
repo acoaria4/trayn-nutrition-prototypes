@@ -1,3 +1,13 @@
+# Hero and sale pricing publication — 7 December 2026
+
+Shopify published **TRAYN V3 — Hero and Sale Pricing** (theme `194531819808`) to [traynnutrition.com](https://traynnutrition.com/). Shopify Admin confirmed the `MAIN` role at 11:37 IST and retained **TRAYN V3 — Refined Header and SEO** (`192866746656`) as an unpublished rollback theme.
+
+The release adds the reviewed phone hero artwork and motion, sale-price styling and product structured data for the compare-at price. The draft showed ₹2,499 as the selling price and ₹2,999 as the struck-through price for the same Belgian Chocolate variant. The theme reads these values from Shopify.
+
+The release started from a fresh pull of all 73 live files. Eight reviewed files matched their repository baselines before the overlay and two new files were added. All 65 other live files, including editor settings and templates, carried forward byte for byte. Shopify's strict upload passed and all 75 files pulled back from the draft matched the release. Hosted desktop Chrome and mobile WebKit checks passed on the draft. The per-file SHA-256 manifest is at `output/shopify-v3-sale-2026-12-07/release-manifest.json`.
+
+After publication, desktop Chrome and mobile WebKit checks passed on the public domain. The exact Google feed landing URL returned HTTP 200 with theme `194531819808` in the `main` role. Its visible and structured prices agreed on ₹2,499 payable and ₹2,999 struck through for the same offer. A one-unit public cart showed a ₹2,499 subtotal.
+
 # Refined header and SEO copy publication — 24 October 2026
 
 Published theme **192866746656 — TRAYN V3 — Refined Header and SEO** at https://traynnutrition.com/ after the owner approved the local preview. The previous theme **192865665312** remains unpublished for rollback. Header/navigation, homepage category wording, metadata defaults and FAQ copy are updated; **FUEL YOUR POTENTIAL**, campaign CSS/JavaScript, animations, label facts, product data and the Belgian-Chocolate-only public catalogue are preserved. All 73 uploaded files match the prepared release; hosted desktop/phone checks pass before and after publication.

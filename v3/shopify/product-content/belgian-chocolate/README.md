@@ -1,5 +1,25 @@
 # Belgian Chocolate — local retail review, 24 October 2026
 
+## Live price verified on 7 December 2026
+
+Shopify variant `51737000116512` has an INR compare-at price of ₹2,999 and a selling price of ₹2,499. The previous selling price was ₹2,799 with no compare-at price. The India market returned the new values, and the public product endpoint reported 299900 and 249900 paise respectively.
+
+Google Merchant Center showed ₹2,999 regular and ₹2,499 sale on the Belgian Chocolate 500 g offer from the Shopify App API. The submitted landing page returned HTTP 200 and its offer markup reported INR 2499.00. Merchant Center still listed “Landing page not working” as a separate issue affecting visibility in India. [Merchant Center item](https://merchants.google.com/mc/items/details?a=5898107250&offerId=shopify_ZZ_10331931017504_51737000116512&language=en&channel=0&feedLabel=INR_101090689312)
+
+The account diagnostic covered all products in India. Google's smartphone inspection fetched the submitted product URL successfully. Following the product into checkout with one pack initially returned HTTP 403 and the store could not accept orders. After store reactivation and payment setup, the same public purchase path reached an India checkout showing ₹2,499 before shipping and Razorpay as its sole payment option. Verification stopped before payment. Google acknowledged the review request on 7 December and displayed “Issue is under review”. [Google crawl result](https://search.google.com/test/rich-results/result?id=IbJc9yemPcBjv7REfg1lrg) · [Merchant Center account diagnostic](https://merchants.google.com/mc/products/diagnostics/accountissues?a=5898107250)
+
+### India shipping verified on 7 December
+
+Shopify's Domestic zone had one ₹99 standard rate with no order-value or weight conditions. Public estimates returned ₹99 for one pack in Bengaluru (560001), New Delhi (110001) and Mumbai (400001), and for larger test carts up to ₹7,497 in Bengaluru. The estimates supplied no delivery window. One ₹2,499 pack plus shipping came to ₹2,598. The public shipping policy directs customers to checkout for costs and times and says selected orders may qualify for free shipping. [Store shipping policy](https://traynnutrition.com/policies/shipping-policy)
+
+The Merchant Center product calculator used the product feed and showed ₹99 for India PIN 800001. The calculator did not display a delivery estimate. The offer's detailed shipping attributes specified zero handling days and three to five days in transit. Google's separate India account service specified ₹99 flat, three business days for handling and three to five business days in transit, Monday through Friday. At the time of the audit, the offer-level attributes took precedence. [Google shipping services](https://merchants.google.com/mc/shipping/services?a=5898107250)
+
+On 7 December the owner specified a flat ₹99 per order across India and estimated delivery in 6–8 business days from the order date. The live Shopify shipping policy now states these terms, including three business days for processing and three to five in transit. The published policy was switched from Shopify's automated template to custom wording and the free-shipping reference was removed. [Public shipping policy](https://traynnutrition.com/policies/shipping-policy)
+
+Merchant Center's processed Belgian Chocolate offer also showed ₹99 for India, three days for both minimum and maximum handling, and three to five days for transit. The shipping attribute rule matches the exact offer ID `shopify_ZZ_10331931017504_51737000116512`. Google applied it over Shopify's incoming zero-day handling value. Google & YouTube continues to sync product data and prices, with shipping managed in Merchant Center. [Processed Google offer](https://merchants.google.com/mc/items/details?a=5898107250&offerId=shopify_ZZ_10331931017504_51737000116512&language=en&channel=0&feedLabel=INR_101090689312&tab=productdetails)
+
+## October deployment
+
 **Deployment update:** the owner subsequently requested Shopify deployment on 24 October 2026. The prepared description, search fields and all three images are now entered in the existing native product record, and theme `192865665312` is published. Actual price and inventory were preserved. See [the deployment record](../../docs/SHOPIFY_RELEASE_2026_10_24.md). The preparation/verification notes below describe the original local review stage; their historical “not uploaded” statements are superseded by this update.
 
 This folder prepares the current Belgian Chocolate product for review. It does not update Shopify.

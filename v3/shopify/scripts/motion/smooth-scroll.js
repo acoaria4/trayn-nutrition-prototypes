@@ -6,7 +6,12 @@ export function initializeSmoothScroll() {
   const media = matchMedia("(min-width: 900px) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
   const root = document.documentElement;
   let scroll;
-  const tick = (time) => scroll?.raf(time * 1000);
+  let wheelTime = 0;
+  const tick = (_time, elapsedMs) => {
+    // After a slow paint, spread the remaining wheel travel across visible frames.
+    wheelTime += Math.min(elapsedMs, 1000 / 30);
+    scroll.raf(wheelTime);
+  };
   const reset = () => scroll?.reset();
   const lock = () => {
     if (!scroll) return;

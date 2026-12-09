@@ -18,6 +18,9 @@
   "products": {
     "product": {
       "add_to_cart": "Add to Cart",
+      "regular_price": "Regular price",
+      "sale_price": "Sale price",
+      "from_price": "From",
       "sold_out": "Sold Out",
       "quantity": "Quantity",
       "decrease_quantity": "Decrease quantity",
