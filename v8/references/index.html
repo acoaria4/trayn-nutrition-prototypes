@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>V8 reference shortlist · TRAYN Nutrition</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      color: #15201e;
+      background: #f6f7f5;
+      font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --rule: #c9d1cb;
+      --muted: #455651;
+    }
+    body { margin: 0; }
+    main { width: min(100%, 96rem); margin: auto; padding: clamp(1.1rem, 4vw, 4rem); }
+    .context, .direction { color: var(--muted); font-size: .75rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+    .context { margin: 0 0 .8rem; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1.5rem; margin: 0 0 2rem; }
+    h1, h2, p, fieldset, ul { margin: 0; }
+    h1 { font-size: clamp(2.6rem, 6vw, 5.6rem); line-height: .98; font-weight: 640; letter-spacing: -.065em; }
+    fieldset { border: 0; padding: 0; display: flex; align-items: center; }
+    legend { color: var(--muted); font-size: .8rem; margin-bottom: .35rem; padding: 0; }
+    .switch { display: inline-flex; padding: .2rem; border: 1px solid var(--rule); border-radius: .45rem; background: #fff; }
+    .switch label { color: var(--muted); border-radius: .26rem; min-width: 5rem; text-align: center; cursor: pointer; padding: .52rem .8rem; line-height: 1.2; }
+    .switch input:checked + label { background: #243c34; color: white; }
+    .switch input:focus-visible + label, a:focus-visible { outline: 3px solid #127c62; outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .board { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.75rem clamp(1.2rem, 3vw, 2.6rem); }
+    .preview { display: grid; place-items: center; aspect-ratio: 1.6; overflow: hidden; border: 1px solid var(--rule); border-radius: .4rem; background: #e0e6e2; }
+    .preview img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; display: block; }
+    .preview .phone { display: none; }
+    main:has(#phone:checked) .preview { height: min(65vh, 36rem); aspect-ratio: auto; }
+    main:has(#phone:checked) .preview .desktop { display: none; }
+    main:has(#phone:checked) .preview .phone { display: block; }
+    .direction { margin: .95rem 0 .17rem; }
+    h2 { font-size: clamp(1.5rem, 2.7vw, 2.35rem); line-height: 1.05; letter-spacing: -.044em; font-weight: 620; }
+    .use { max-width: 58ch; margin: .55rem 0 .8rem; }
+    .links { display: flex; gap: .35rem 1.25rem; flex-wrap: wrap; }
+    .links a { color: #243c34; display: inline-flex; align-items: center; min-height: 1.9rem; font-size: .85rem; font-weight: 620; text-decoration-thickness: 1px; text-underline-offset: .22em; }
+    .links a:hover { text-decoration-thickness: 2px; }
+    @media (max-width: 44rem) {
+      .board { grid-template-columns: 1fr; gap: 2.15rem; }
+      header { margin-bottom: 1.25rem; }
+      main:has(#phone:checked) .preview { height: auto; aspect-ratio: 0.6; }
+      .links a { min-height: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="context">TRAYN Nutrition / V8 · Local reference study</p>
+    <header>
+      <h1>Reference shortlist</h1>
+      <fieldset>
+        <legend>Preview size</legend>
+        <div class="switch">
+          <input class="sr-only" id="desktop" type="radio" name="size" checked><label for="desktop">Desktop</label>
+          <input class="sr-only" id="phone" type="radio" name="size"><label for="phone">Phone</label>
+        </div>
+      </fieldset>
+    </header>
+    <ul class="board">
+      <li>
+        <article>
+          <a class="preview" href="https://otsuka-air.jp/" aria-label="Visit /zeroz live">
+            <img class="desktop" src="previews/zeroz-desktop.webp" alt="A single pack in a deep green studio">
+            <img class="phone" src="previews/zeroz-phone.webp" alt="A single pack in a deep green studio, phone view">
+          </a>
+          <p class="direction">Studio pack reveal</p>
+          <h2>/zeroz</h2>
+          <p class="use">Open on the WHEY pouch. Use one lighting change to draw the eye from its silhouette to the label.</p>
+          <div class="links">
+            <a href="https://otsuka-air.jp/" aria-label="Visit /zeroz live">Visit site</a>
+            <a href="https://www.awwwards.com/sites/zeroz-brand-site" aria-label="/zeroz on Awwwards, Site of the Day">Awwwards · Site of the Day</a>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article>
+          <a class="preview" href="https://alchemist.global/products/lumos-1" aria-label="Visit Alchemist live">
+            <img class="desktop" src="previews/alchemist-desktop.webp" alt="A blue coffee pack beside a compact product specification">
+            <img class="phone" src="previews/alchemist-phone.webp" alt="A blue coffee pack beside a compact product specification, phone view">
+          </a>
+          <p class="direction">Quiet commerce</p>
+          <h2>Alchemist</h2>
+          <p class="use">Keep flavour, serving size, preparation and the WHEY purchase link together beside the pack.</p>
+          <div class="links">
+            <a href="https://alchemist.global/products/lumos-1" aria-label="Visit Alchemist live">Visit site</a>
+            <a href="https://www.awwwards.com/sites/alchemist" aria-label="Alchemist on Awwwards, Honorable Mention">Awwwards · Honorable Mention</a>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article>
+          <a class="preview" href="https://nordarun.com/products/001a-g-m-tortoise" aria-label="Visit norda live">
+            <img class="desktop" src="previews/norda-desktop.webp" alt="A single trail shoe in profile beside a compact buying panel">
+            <img class="phone" src="previews/norda-phone.webp" alt="A single trail shoe in profile beside a compact buying panel, phone view">
+          </a>
+          <p class="direction">Performance detail</p>
+          <h2>norda</h2>
+          <p class="use">Let shoppers move from the full WHEY pack to a readable label close-up while the buying panel stays in reach.</p>
+          <div class="links">
+            <a href="https://nordarun.com/products/001a-g-m-tortoise" aria-label="Visit norda live">Visit site</a>
+            <a href="https://www.awwwards.com/sites/norda" aria-label="norda on Awwwards, Site of the Day">Awwwards · Site of the Day</a>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article>
+          <a class="preview" href="https://en.manayerbamate.com/" aria-label="Visit MANA live">
+            <img class="desktop" src="previews/mana-desktop.webp" alt="A yerba maté can surrounded by botanical illustrations">
+            <img class="phone" src="previews/mana-phone.webp" alt="A yerba maté can surrounded by botanical illustrations, phone view">
+          </a>
+          <p class="direction">Flavour in colour</p>
+          <h2>MANA</h2>
+          <p class="use">Frame Belgian Chocolate WHEY with cocoa shapes and carry the same colour into its preparation notes.</p>
+          <div class="links">
+            <a href="https://en.manayerbamate.com/" aria-label="Visit MANA live">Visit site</a>
+            <a href="https://www.awwwards.com/sites/mana-yerba-mate" aria-label="MANA on Awwwards, Site of the Day">Awwwards · Site of the Day</a>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article>
+          <a class="preview" href="https://www.nettiesbees.com/" aria-label="Visit Nettie’s Bees live">
+            <img class="desktop" src="previews/netties-desktop.webp" alt="A close-up of bees and wildflowers in a sequence about making honey">
+            <img class="phone" src="previews/netties-phone.webp" alt="A close-up of bees and wildflowers in a sequence about making honey, phone view">
+          </a>
+          <p class="direction">Process in pictures</p>
+          <h2>Nettie’s Bees</h2>
+          <p class="use">Show scoop, mix and pour in three close-ups. Pair each with one short preparation cue.</p>
+          <div class="links">
+            <a href="https://www.nettiesbees.com/" aria-label="Visit Nettie’s Bees live">Visit site</a>
+            <a href="https://www.awwwards.com/sites/netties-bees" aria-label="Nettie’s Bees on Awwwards, Honorable Mention">Awwwards · Honorable Mention</a>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article>
+          <a class="preview" href="https://deltacafes.com/en" aria-label="Visit Delta Cafés live">
+            <img class="desktop" src="previews/delta-desktop.webp" alt="The Azores coastline fills the screen above a chapter index">
+            <img class="phone" src="previews/delta-phone.webp" alt="The Azores coastline fills the screen above a chapter index, phone view">
+          </a>
+          <p class="direction">Cinematic chapters</p>
+          <h2>Delta Cafés</h2>
+          <p class="use">Give training, preparation and recovery their own photographs, with a visible chapter picker.</p>
+          <div class="links">
+            <a href="https://deltacafes.com/en" aria-label="Visit Delta Cafés live">Visit site</a>
+            <a href="https://www.awwwards.com/sites/delta-cafes" aria-label="Delta Cafés on Awwwards, Site of the Day">Awwwards · Site of the Day</a>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article>
+          <a class="preview" href="https://landonorris.com/" aria-label="Visit Lando Norris live">
+            <img class="desktop" src="previews/lando-desktop.webp" alt="A tightly framed athlete portrait surrounded by minimal navigation">
+            <img class="phone" src="previews/lando-phone.webp" alt="A tightly framed athlete portrait surrounded by minimal navigation, phone view">
+          </a>
+          <p class="direction">Athlete portrait</p>
+          <h2>Lando Norris</h2>
+          <p class="use">Open with an athlete portrait, then follow one real training routine through to the post-session shake.</p>
+          <div class="links">
+            <a href="https://landonorris.com/" aria-label="Visit Lando Norris live">Visit site</a>
+            <a href="https://www.awwwards.com/sites/lando-norris/" aria-label="Lando Norris on Awwwards, Site of the Day">Awwwards · Site of the Day</a>
+          </div>
+        </article>
+      </li>
+      <li>
+        <article>
+          <a class="preview" href="https://eiger-extreme.mammut.com/en" aria-label="Visit Mammut Expedition Baikal live">
+            <img class="desktop" src="previews/mammut-desktop.webp" alt="A climber in orange against blue ice beneath oversized type">
+            <img class="phone" src="previews/mammut-phone.webp" alt="A climber in orange against blue ice beneath oversized type, phone view">
+          </a>
+          <p class="direction">Field journal</p>
+          <h2>Mammut Expedition Baikal</h2>
+          <p class="use">Follow one training session through documentary images, short field notes and the final product moment.</p>
+          <div class="links">
+            <a href="https://eiger-extreme.mammut.com/en" aria-label="Visit Mammut Expedition Baikal live">Visit site</a>
+            <a href="https://www.awwwards.com/sites/mammut-expedition-baikal" aria-label="Mammut Expedition Baikal on Awwwards, Site of the Day">Awwwards · Site of the Day</a>
+          </div>
+        </article>
+      </li>
+    </ul>
+  </main>
+</body>
+</html>

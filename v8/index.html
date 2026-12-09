@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#750b06" />
+    <meta
+      name="description"
+      content="Explore TRAYN Belgian Chocolate WHEY. Read the label, see what goes into a scoop and make your shake."
+    />
+    <title>Belgian Chocolate WHEY — TRAYN Nutrition</title>
+    <link rel="icon" href="./assets/favicon.png" />
+    <link
+      rel="preload"
+      href="./assets/fonts/instrument-serif.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="./assets/whey-front.webp" as="image" />
+    <link rel="stylesheet" href="./fonts.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./pouch.js" defer></script>
+    <script src="./main.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#product">Skip to product</a>
+    <header class="site-header">
+      <a class="brand" href="#product" aria-label="TRAYN Nutrition home"
+        ><img
+          src="./assets/trayn-nutrition-logo.webp"
+          width="740"
+          height="440"
+          alt="TRAYN Nutrition"
+      /></a>
+      <nav class="desktop-nav" aria-label="Product chapters">
+        <a href="#flavour">Flavour</a><a href="#scoop">Nutrition</a
+        ><a href="#mix">Preparation</a>
+      </nav>
+      <div class="header-end">
+        <a
+          class="shop-pill"
+          href="https://traynnutrition.com/products/trayn-whey-rich-chocolate"
+          >Shop WHEY <span aria-hidden="true">↗</span></a
+        >
+        <details id="mobile-nav">
+          <summary aria-label="Product menu">
+            <span class="menu-bars" aria-hidden="true"></span>
+          </summary>
+          <nav aria-label="Mobile product chapters">
+            <a href="#flavour">Flavour</a><a href="#scoop">Nutrition</a
+            ><a href="#mix">Preparation</a
+            ><a href="./label.html">Full product label</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main>
+      <section class="product-story" id="product" aria-labelledby="hero-title">
+        <div class="studio-stage" aria-hidden="true">
+          <div class="studio-set"></div>
+          <div class="stage-flavour"></div>
+          <div class="stage-shadow"></div>
+          <div class="stage-pack">
+            <div class="floating-object">
+              <img
+                src="./assets/whey-front.webp"
+                width="871"
+                height="1348"
+                alt=""
+                fetchpriority="high"
+              />
+              <img
+                class="fallback-back"
+                src="./assets/label/whey-back.webp"
+                width="1024"
+                height="1536"
+                alt=""
+                hidden
+              />
+              <canvas aria-hidden="true"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="story-scenes">
+          <div class="scene hero-scene">
+            <div class="scene-screen">
+              <div class="static-pack">
+                <img
+                  src="./assets/whey-front.webp"
+                  width="871"
+                  height="1348"
+                  alt="TRAYN Belgian Chocolate WHEY pouch"
+                />
+              </div>
+              <div class="hero-copy">
+                <p class="kicker">
+                  <span class="swatch" aria-hidden="true"></span>Whey protein
+                  concentrate
+                </p>
+                <h1 id="hero-title">
+                  <span>Belgian </span><em>Chocolate.</em>
+                </h1>
+                <p class="hero-description">
+                  23 g protein (dry basis)<br />per approx. 33 g serving.
+                </p>
+              </div>
+              <div class="scene-foot">
+                <a class="explore" href="#flavour"
+                  ><span class="circle-arrow" aria-hidden="true">↓</span>
+                  Explore the pouch</a
+                >
+                <span class="pack-size">500 g <i></i> 15 servings</span>
+              </div>
+            </div>
+          </div>
+          <section
+            class="scene flavour-scene"
+            id="flavour"
+            aria-labelledby="flavour-title"
+          >
+            <div class="scene-screen">
+              <div class="scene-content flavour-copy">
+                <p class="kicker">
+                  <span class="swatch" aria-hidden="true"></span>The flavour
+                </p>
+                <h2 id="flavour-title">Whey meets <em>cocoa.</em></h2>
+                <p>
+                  Whey protein concentrate and alkalized cocoa powder are the
+                  first two ingredients in Belgian Chocolate.
+                </p>
+                <a class="inline-link" href="./label.html#ingredients"
+                  >Read the ingredients <span aria-hidden="true">↗</span></a
+                >
+              </div>
+            </div>
+          </section>
+          <section
+            class="scene scoop-scene"
+            id="scoop"
+            aria-labelledby="scoop-title"
+          >
+            <div class="scene-screen">
+              <div class="scene-content scoop-copy">
+                <p class="kicker">
+                  <span class="swatch" aria-hidden="true"></span>Nutrition per
+                  serving
+                </p>
+                <h2 id="scoop-title">One <em>scoop.</em></h2>
+                <p>One heaped scoop is approximately 33 g.</p>
+                <dl class="nutrition-facts">
+                  <div>
+                    <dt>Protein (dry basis)</dt>
+                    <dd>23<span> g</span></dd>
+                  </div>
+                  <div>
+                    <dt>Added sugar</dt>
+                    <dd>0<span> g</span></dd>
+                  </div>
+                </dl>
+                <a class="inline-link" href="./label.html#nutrition"
+                  >View the full label <span aria-hidden="true">↗</span></a
+                >
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+      <section class="mix section-pad" id="mix" aria-labelledby="mix-title">
+        <div class="mix-plate">
+          <img
+            src="./assets/preparation.webp"
+            width="722"
+            height="916"
+            loading="lazy"
+            alt="A scoop of chocolate powder above a glass of mixed WHEY"
+          />
+        </div>
+        <div class="mix-copy">
+          <p class="kicker">
+            <span class="swatch" aria-hidden="true"></span>Preparation
+          </p>
+          <h2 id="mix-title">Make<br /><em>your shake.</em></h2>
+          <div
+            class="liquid-choice"
+            aria-label="Choose your mixer"
+            role="group"
+            hidden
+          >
+            <button type="button" data-liquid="water" aria-pressed="true">
+              Water
+            </button>
+            <button type="button" data-liquid="milk" aria-pressed="false">
+              Milk
+            </button>
+          </div>
+          <p class="mix-directions" aria-live="polite">
+            Mix one heaped scoop (approx. 33 g) with 200 ml cold water or milk.
+            Stir or shake until well mixed.
+          </p>
+          <p class="allergen">Contains milk.</p>
+        </div>
+      </section>
+      <section class="buy-scene" id="buy" aria-labelledby="buy-title">
+        <div class="buy-frame">
+          <div class="buy-copy">
+            <p class="kicker">
+              <span class="swatch" aria-hidden="true"></span>Belgian Chocolate
+              WHEY
+            </p>
+            <h2 id="buy-title">The 500 g <em>pouch.</em></h2>
+            <p>15 servings of whey protein concentrate.</p>
+            <a
+              class="shop-pill"
+              href="https://traynnutrition.com/products/trayn-whey-rich-chocolate"
+              >Shop Belgian Chocolate <span aria-hidden="true">↗</span></a
+            >
+          </div>
+          <div class="buy-display" aria-hidden="true">
+            <div class="plinth"></div>
+            <img
+              src="./assets/whey-front.webp"
+              width="871"
+              height="1348"
+              alt=""
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a class="brand" href="#product" aria-label="TRAYN Nutrition, back to top"
+        ><img
+          src="./assets/trayn-nutrition-logo.webp"
+          width="740"
+          height="440"
+          alt="TRAYN Nutrition"
+      /></a>
+      <a class="footer-label" href="./label.html">Full product label</a>
+      <a class="footer-label" href="#product">Back to top ↑</a>
+    </footer>
+    <button
+      hidden
+      class="motion-control"
+      id="motion-toggle"
+      type="button"
+      aria-label="Pause motion"
+      aria-pressed="false"
+    >
+      <span aria-hidden="true"></span>
+    </button>
+  </body>
+</html>
