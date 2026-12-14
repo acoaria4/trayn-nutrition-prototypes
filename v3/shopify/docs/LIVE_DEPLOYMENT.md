@@ -1,3 +1,11 @@
+# Storefront 1.6 publication — 14 December 2026
+
+Shopify published **TRAYN V3 — Storefront 1.6** (theme `194779283744`) at [traynnutrition.com](https://traynnutrition.com/) at 10:38 IST. The theme comes from commit [a0a32d2](https://github.com/acoaria4/trayn-nutrition-prototypes/commit/a0a32d28dfdd25c1d982c8298c0e8c52001e9fd4) on `1.6-v3Storefront`. Shopify confirmed `MAIN` and retained **TRAYN V3 — Mobile Scroll Review** (`194626879776`) as the unpublished rollback theme.
+
+The previous live theme matched the release base across all 77 files. This release preserved 51, updated 26 and added seven. All 84 files downloaded from the draft and again from the published theme matched the release byte for byte. The store had reached its theme limit. The owner authorised removing old themes, and only the unpublished May 2026 theme `trayn-nutrition-theme-v0.1.0` (`188714549536`) was removed after verifying a 41-file local archive.
+
+Desktop Chrome and mobile WebKit passed the hosted checks on the draft and the public store. They covered the purchase pack, product page, label controls, cart drawer, collection and 46 px refund link. The live ₹2,499 sale price and ₹2,999 regular price matched the structured offer. The first mobile sequence timed out on the direct cart page. A fresh cart visit and a complete repeat of the five-page sequence both passed. No order was placed. The local release receipt and backup archives are in `artifacts/release-1.6-v3Storefront/`.
+
 # Mobile scroll publication — 9 December 2026
 
 **TRAYN V3 — Mobile Scroll Review** (theme `194626879776`) is live on [traynnutrition.com](https://traynnutrition.com/). All 77 theme files matched the reviewed version before publication. Shopify confirmed the new theme as `MAIN` and retained the previous **Hero and Sale Pricing** theme (`194531819808`) as unpublished.
