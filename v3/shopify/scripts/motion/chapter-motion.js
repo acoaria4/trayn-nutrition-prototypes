@@ -3,28 +3,33 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export function initializeChapterMotion({ header }) {
   const poster = document.querySelector(".mindset-poster");
+  const chapter = poster.parentElement;
   const art = document.querySelector(".packaging-art");
   const packaging = document.querySelector(".chapter-packaging");
   const usableHeight = () => innerHeight - header.offsetHeight;
   const posterOffset = () => {
-    const centered = Math.max(16, (usableHeight() - poster.offsetHeight) / 2);
+    // Keep the invitation to inspect the label in view while the type settles.
+    const centered = Math.max(16, (usableHeight() - chapter.offsetHeight) / 2);
     return Math.round(header.offsetHeight + centered);
   };
   const hold = ScrollTrigger.create({
-    trigger: poster.parentElement,
+    trigger: chapter,
     start: () => `top top+=${posterOffset()}`,
     end: "+=320",
-    pin: poster.parentElement,
+    pin: chapter,
     pinSpacing: true,
     refreshPriority: 5,
     invalidateOnRefresh: true,
   });
   const entryDistance = () => Math.round(Math.min(200, usableHeight() * 0.3));
-  const travel = () => Math.min(280, poster.clientWidth * 0.24);
+  // The headline is centered. Its untransformed left inset is also the
+  // right-hand clearance for the full stop, even mid-scroll on resize.
+  const firstWord = poster.querySelector(".mindset-get");
+  const travel = () => Math.min(280, Math.max(0, firstWord.offsetLeft) * 0.55);
   const type = gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: {
-      trigger: poster.parentElement,
+      trigger: chapter,
       start: () => hold.start - entryDistance(),
       end: () => hold.end,
       refreshPriority: 4,
@@ -53,7 +58,7 @@ export function initializeChapterMotion({ header }) {
       { x: travel },
       { x: 0, duration: 1 }, 0,
     );
-  const brand = poster.parentElement.querySelector(".mindset-brand");
+  const brand = chapter.querySelector(".mindset-brand");
   if (brand && CSS.supports("mask-image", 'url("trayn-logo-256.webp")')) {
     type
       .fromTo(brand, { autoAlpha: 0, x: 0, y: 8 },
@@ -82,7 +87,7 @@ export function initializeChapterMotion({ header }) {
   // Give an inspection decision priority over decorative scroll motion.
   // No layout or scroll position changes: only the existing zoom settles.
   const settle = (event) => {
-    if (!event.target.closest("[data-study-view], [data-study-inspect]"))
+    if (!event.target.closest("[data-study-view], [data-study-inspect], [data-study-read]"))
       return;
     reveal.progress(1);
     reveal.scrollTrigger.disable(false);

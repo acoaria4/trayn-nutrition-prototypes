@@ -14,9 +14,15 @@ export function initializeSmoothScroll() {
     prevent: node => node.matches("dialog, [data-lenis-prevent], input, select, textarea"),
   });
   let wheelTime = 0;
+  let deferredMs = 0;
   const tick = (_time, elapsedMs) => {
-    // Spread remaining wheel travel across visible frames after a slow paint.
-    wheelTime += Math.min(elapsedMs, 1000 / 30);
+    // Keep the per-frame limit after a slow paint, but let subsequent frames
+    // recover elapsed time. Never carry idle or background time into a wheel gesture.
+    const moving = scroll.isScrolling === "smooth" && !document.hidden;
+    const pending = elapsedMs + (moving ? deferredMs : 0);
+    const step = Math.min(pending, 1000 / 30);
+    deferredMs = moving ? Math.min(pending - step, 200) : 0;
+    wheelTime += step;
     scroll.raf(wheelTime);
   };
   scroll.on("scroll", ScrollTrigger.update);

@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090909">
-{% render 'seo-meta' %}
-{% render 'seo-identity' %}
-{% render 'seo-breadcrumbs' %}
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<link rel="expect" href="#MainContent" blocking="render" media="(prefers-reduced-motion: no-preference)">
+{% capture seo_canonical %}{% render 'seo-canonical' %}{% endcapture %}
+{% render 'seo-meta', seo_canonical: seo_canonical %}
+{% render 'seo-identity', seo_canonical: seo_canonical %}
+{% render 'seo-breadcrumbs', seo_canonical: seo_canonical %}
 <link rel="icon" href="{{ 'favicon.png' | asset_url }}" type="image/png">
 {{ 'barlow-800.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 <script>
@@ -15,14 +18,23 @@
 {{ 'trayn.css' | asset_url | stylesheet_tag }}
 {{ 'header-refinement.css' | asset_url | stylesheet_tag }}
 {% unless request.page_type == 'index' %}{{ 'seo-content.css' | asset_url | stylesheet_tag }}{% endunless %}
+{% if request.page_type == 'collection' or request.page_type == 'product' %}
+  {{ 'trayn-pages.css' | asset_url | stylesheet_tag }}
+{% endif %}
 {{ content_for_header }}
 <script src="{{ 'trayn.js' | asset_url }}" data-motion-src="{{ 'trayn-motion.js' | asset_url }}" defer></script>
 </head>
-<body data-pack-view="front" data-template="{{ request.page_type }}">
+<body data-pack-view="back" data-template="{{ request.page_type }}">
 {% render 'pouch-masks' %}
 <a class="study-skip" href="#MainContent">Skip to content</a>
 {% section 'header' %}
-<main id="MainContent" tabindex="-1">{{ content_for_layout }}</main>
+<main id="MainContent" tabindex="-1">
+  {%- if request.page_type == 'policy' and request.path == shop.refund_policy.url and shop.refund_policy.body != blank -%}
+    {% render 'refund-layout', page_html: content_for_layout, policy_body: shop.refund_policy.body %}
+  {%- else -%}
+    {{ content_for_layout }}
+  {%- endif -%}
+</main>
 {% section 'footer' %}
 {% render 'cart-drawer' %}
 <script id="trayn-routes" type="application/json">{"root":{{ routes.root_url | json }},"cart":{{ routes.cart_url | json }},"add":{{ routes.cart_add_url | append: '.js' | json }},"change":{{ routes.cart_change_url | append: '.js' | json }},"currency":{{ cart.currency.iso_code | default: shop.currency | json }},"locale":{{ request.locale.iso_code | json }}}</script>

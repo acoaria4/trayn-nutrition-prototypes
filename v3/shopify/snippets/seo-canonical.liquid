@@ -1,0 +1,25 @@
+{% doc %}
+  Prefer the named whey collection only when the automatic catalog is an
+  exact, unfiltered copy. Otherwise preserve Shopify's canonical URL.
+{% enddoc %}
+{%- assign preferred_url = canonical_url -%}
+{%- if request.page_type == 'collection' and request.path == routes.all_products_collection_url and current_page == 1 and current_tags == blank -%}
+  {%- assign whey = collections['trayn-whey-collection'] -%}
+  {%- if collection.handle == 'all' and collection.description == blank and collection.image == blank and page_description == blank and page_title == collection.title -%}
+    {%- if collection.all_products_count == 1 and collection.products_count == 1 and whey.all_products_count == 1 and whey.products_count == 1 and whey.url != blank -%}
+      {%- if collection.products.first.handle == 'trayn-whey-rich-chocolate' and collection.products.first.id == whey.products.first.id and collection.products.first.id != blank -%}
+        {%- assign filtered = false -%}
+        {%- for filter in collection.filters -%}
+          {%- if filter.active_values.size > 0 or filter.min_value.value != blank or filter.max_value.value != blank -%}
+            {%- assign filtered = true -%}
+            {%- break -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- unless filtered -%}
+          {%- capture preferred_url -%}{%- render 'absolute-url', url: whey.url -%}{%- endcapture -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+{{- preferred_url -}}

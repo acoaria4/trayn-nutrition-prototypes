@@ -1,0 +1,29 @@
+{% doc %}
+  Add navigation to the existing English refund text, preserving Shopify's wrapper and wording.
+  @param {string} page_html - Shopify's rendered policy page.
+  @param {string} policy_body - The store's own refund policy HTML.
+{% enddoc %}
+{%- liquid
+  assign formatted = policy_body
+  assign eligibility = '<p>We do not offer change-of-mind returns'
+  assign issues = 'nutrition products. If your order arrives'
+  assign instructions = 'stop using the product. Contact us before sending'
+  if policy_body contains eligibility and policy_body contains issues and policy_body contains instructions
+    assign formatted = formatted | replace_first: eligibility, '<h2 class="refund-heading">Return eligibility</h2><p>We do not offer change-of-mind returns'
+    assign formatted = formatted | replace_first: issues, 'nutrition products.</p><h2 class="refund-heading">Problems with your order</h2><p>If your order arrives'
+    assign formatted = formatted | replace_first: instructions, 'stop using the product.</p><h2 class="refund-heading">Return instructions</h2><p>Contact us before sending'
+  endif
+-%}
+{%- if shop.email != blank -%}
+  {%- capture plain_email -%}email {{ shop.email | escape }} with your order number{%- endcapture -%}
+  {%- capture linked_email -%}
+    email <a class="refund-email" href="mailto:{{ shop.email | escape }}">
+      {{- shop.email | escape -}}
+      <svg class="contact-arrow" aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M3 15 15 3M4 3h11v11"/>
+      </svg>
+    </a> with your order number
+  {%- endcapture -%}
+  {%- assign formatted = formatted | replace_first: plain_email, linked_email -%}
+{%- endif -%}
+{{- page_html | replace_first: policy_body, formatted -}}

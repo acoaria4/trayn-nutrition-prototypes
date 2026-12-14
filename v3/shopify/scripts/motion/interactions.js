@@ -59,10 +59,7 @@ function tabs() {
   basisControls.hidden = false;
   basisControls.addEventListener("change", (event) => {
     if (!event.target.matches('input[name="nutrition-basis"]')) return;
-    const basis = event.target.value;
-    root.dataset.nutritionBasis = basis;
-    root.querySelector("[data-summary-basis]").textContent =
-      basis === "100g" ? "Per 100 g" : "Per serving · 33 g";
+    root.dataset.nutritionBasis = event.target.value;
     requestMotionRefresh();
   });
   let selected = 0;
@@ -116,6 +113,13 @@ function tabs() {
   };
   activate(0, true);
   hash();
+  // Unhide the panel before the browser follows the fragment, even when
+  // the URL already says #label-nutrition and another tab has been chosen.
+  document.querySelectorAll('#packaging a[href="#label-nutrition"]').forEach((link) =>
+    link.addEventListener("click", (event) => {
+      if (!modified(event)) activate(0, true);
+    }),
+  );
   window.addEventListener("hashchange", hash);
   new ResizeObserver(position).observe(list);
   document.fonts.ready.then(position);
@@ -180,6 +184,47 @@ function questions() {
   });
 }
 
+function packaging() {
+  const pack = document.getElementById("packaging");
+  if (!pack || pack.dataset.bound) return;
+  const controls = [...pack.querySelectorAll("[data-study-view]")];
+  const back = pack.querySelector('[data-study-view="back"]');
+  const frontImage = pack.querySelector("[data-study-front]");
+  const backImage = pack.querySelector("[data-study-back]");
+  const inspect = pack.querySelector("[data-study-inspect]");
+  if (!back || !frontImage || !backImage || !inspect) return;
+  pack.dataset.bound = "true";
+  const select = (link, instant) => {
+    const showBack = link === back;
+    document.body.classList.toggle("is-instant", instant || reduce.matches || motionOff);
+    document.body.dataset.packView = link.dataset.studyView;
+    frontImage.setAttribute("aria-hidden", String(showBack));
+    backImage.setAttribute("aria-hidden", String(!showBack));
+    controls.forEach((item) => item.setAttribute("aria-current", String(item === link)));
+    inspect.href = link.href;
+  };
+  if (document.body.dataset.packView !== "back") select(back, true);
+  frontImage.hidden = false;
+  controls.forEach((link) => link.addEventListener("click", (event) => {
+    if (modified(event)) return;
+    event.preventDefault();
+    select(link, event.detail === 0);
+  }));
+  // A fragment visit always shows the label, including repeated visits after
+  // choosing Front. Keep ordinary fragment history and browser focus handling.
+  const showLabel = () => {
+    if (pack.isConnected && document.body.dataset.packView !== "back") select(back, true);
+  };
+  document.querySelectorAll('a[href="#packaging"]').forEach((link) =>
+    link.addEventListener("click", (event) => {
+      if (!modified(event)) showLabel();
+    }),
+  );
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#packaging") showLabel();
+  });
+}
+
 function inspector() {
   const dialog = document.querySelector("#pack-inspector");
   if (!dialog || !document.querySelector('[data-study-view="front"]')) return;
@@ -204,40 +249,108 @@ function inspector() {
     },
     label: {
       src: labelSource.dataset.inspectorLabelImage,
-      alt: "Belgian Chocolate WPC back-label artwork; manufacturer details intentionally blank",
-      caption:
-        "Belgian Chocolate product label. Manufacturer details intentionally blank.",
+      alt: "TRAYN Belgian Chocolate whey label with nutrition facts, ingredients, amino acids and directions",
+      caption: "Choose a section to read it up close.",
     },
   };
   let opener;
   let oldOverflow;
   let scrollLocked = false;
   let entrance;
-  const resetZoom = () => {
-    dialog.classList.remove("is-zoomed");
-    zoom.setAttribute("aria-pressed", "false");
-    zoom.innerHTML = 'Zoom In <span aria-hidden="true">+</span>';
-    dialog.querySelector(".inspector-canvas").scrollTo(0, 0);
+  const canvas = dialog.querySelector(".inspector-canvas");
+  const regionButtons = [...dialog.querySelectorAll("[data-label-region]")];
+  const marker = dialog.querySelector(".inspector-highlight");
+  const position = dialog.querySelector(".inspector-position span");
+  // Centre, top and reading width in the 2711 × 3600 label's own pixels.
+  // Fit both amino acid tables together and all three direction illustrations.
+  const regions = {
+    nutrition: { x: 645, y: 1207, width: 862, wideX: 1110, wideY: 1145 },
+    amino: { x: 1620, y: 1207, width: 1092, wideX: 1260, wideY: 1145 },
+    directions: { x: 700, y: 2288, width: 1100, wideX: 1110, wideY: 2235 },
   };
-  const select = (view) => {
+  const rows = { energy: [1382, 1422], protein: [1422, 1470], carbohydrate: [1470, 1517] };
+  let region = "nutrition";
+  let row;
+  const updatePosition = () => {
+    if (!canvas.clientWidth || !dialog.matches('[data-view="label"].is-zoomed')) return;
+    const left = Math.max(0, Math.min(canvas.scrollLeft, canvas.scrollWidth - canvas.clientWidth));
+    position.style.width = `${100 * canvas.clientWidth / canvas.scrollWidth}%`;
+    position.style.transform = `translateX(${100 * left / canvas.clientWidth}%)`;
+  };
+  const alignLabel = () => {
+    if (!dialog.open || !dialog.matches('[data-view="label"].is-zoomed')) return;
+    const target = regions[region];
+    // A wide canvas can show all three tables without cutting through a column.
+    const wide = canvas.clientWidth >= 730;
+    const width = wide ? 2140 : target.width;
+    const x = wide ? target.wideX : target.x;
+    const y = wide ? target.wideY : target.y;
+    dialog.style.setProperty("--label-scale", `${100 * 2711 / width}%`);
+    const scale = image.clientWidth / 2711;
+    const bounds = rows[row?.dataset.labelRow];
+    marker.hidden = !bounds;
+    if (bounds) {
+      marker.style.left = `${222 * scale}px`;
+      marker.style.top = `${bounds[0] * scale}px`;
+      marker.style.width = `${846 * scale}px`;
+      marker.style.height = `${(bounds[1] - bounds[0]) * scale}px`;
+    }
+    // In a short landscape viewport keep the selected row in view too.
+    const top = Math.max(y * scale, bounds ? bounds[1] * scale + 6 - canvas.clientHeight : 0);
+    canvas.scrollTo({ left: x * scale - canvas.clientWidth / 2, top, behavior: "instant" });
+    updatePosition();
+  };
+  canvas.addEventListener("scroll", updatePosition, { passive: true });
+  new ResizeObserver(alignLabel).observe(canvas);
+  const setZoom = (expanded) => {
+    dialog.classList.toggle("is-zoomed", expanded);
+    zoom.setAttribute("aria-pressed", String(expanded));
+    zoom.innerHTML = expanded
+      ? 'Zoom Out <span aria-hidden="true">−</span>'
+      : 'Zoom In <span aria-hidden="true">+</span>';
+    const readLabel = expanded && dialog.dataset.view === "label";
+    regionButtons.forEach(button => button.setAttribute("aria-pressed", String(
+      readLabel && button.dataset.labelRegion === region,
+    )));
+    if (readLabel) {
+      const title = row?.getAttribute("aria-label") || regionButtons.find(
+        button => button.dataset.labelRegion === region,
+      ).textContent;
+      caption.textContent = `${title}. Swipe or scroll to pan.`;
+      alignLabel();
+    } else {
+      caption.textContent = views[dialog.dataset.view].caption;
+      marker.hidden = true;
+      canvas.scrollTo({ left: 0, top: 0, behavior: "instant" });
+    }
+  };
+  const select = (view, selectedRow) => {
+    region = "nutrition";
+    row = selectedRow;
     dialog.dataset.view = view;
     image.src = views[view].src;
     image.alt = views[view].alt;
-    caption.textContent = views[view].caption;
     viewControls.forEach((control) =>
       control.setAttribute(
         "aria-pressed",
         String(control.dataset.inspectorView === view),
       ),
     );
-    resetZoom();
+    setZoom(view === "label" && dialog.open);
   };
-  document.querySelectorAll("[data-study-inspect]").forEach((link) =>
+  regionButtons.forEach(button => button.addEventListener("click", () => {
+    region = button.dataset.labelRegion;
+    row = undefined;
+    setZoom(true);
+  }));
+  document.querySelectorAll("[data-study-inspect], [data-study-read], [data-label-row]").forEach((link) => {
+    if (dialog.showModal) link.setAttribute("aria-haspopup", "dialog");
     link.addEventListener("click", (event) => {
       if (modified(event) || !dialog.showModal) return;
       event.preventDefault();
       opener = link;
-      select(document.body.dataset.packView);
+      select(link.hasAttribute("data-study-inspect") ? document.body.dataset.packView : "label",
+        link.hasAttribute("data-label-row") ? link : undefined);
       entrance?.cancel();
       if (!dialog.open) {
         if (!scrollLocked) {
@@ -247,6 +360,7 @@ function inspector() {
         }
         dialog.showModal();
       }
+      if (dialog.dataset.view === "label") setZoom(true);
       if (event.detail !== 0 && !reduce.matches && !motionOff)
         entrance = dialog.animate(
           [
@@ -255,20 +369,14 @@ function inspector() {
           ],
           { duration: 200, easing: ease },
         );
-    }),
-  );
+    });
+  });
   viewControls.forEach((control) =>
     control.addEventListener("click", () =>
       select(control.dataset.inspectorView),
     ),
   );
-  zoom.addEventListener("click", () => {
-    const expanded = dialog.classList.toggle("is-zoomed");
-    zoom.setAttribute("aria-pressed", String(expanded));
-    zoom.innerHTML = expanded
-      ? 'Zoom Out <span aria-hidden="true">−</span>'
-      : 'Zoom In <span aria-hidden="true">+</span>';
-  });
+  zoom.addEventListener("click", () => setZoom(!dialog.classList.contains("is-zoomed")));
   dialog
     .querySelector(".inspector-close")
     .addEventListener("click", () => dialog.close());
@@ -288,8 +396,10 @@ function inspector() {
     entrance?.cancel();
     document.documentElement.style.overflow = oldOverflow || "";
     scrollLocked = false;
-    opener?.focus({ preventScroll: true });
-    resetZoom();
+    // A delayed close event should not move the keyboard away from a new target.
+    if (document.activeElement === document.body || dialog.contains(document.activeElement))
+      opener?.focus({ preventScroll: true });
+    setZoom(false);
   });
 }
 
@@ -297,6 +407,7 @@ export function initializeInteractions() {
   navigation();
   tabs();
   questions();
+  packaging();
   inspector();
   document.querySelectorAll(".label-disclosure").forEach((details) => {
     if (details.dataset.bound) return;

@@ -1,3 +1,39 @@
+/* Reserve room for all three pouch controls and the sticky purchase bar
+   whether the buyer arrived directly or scrolled through the shop first. */
+@media (max-width: 899px) {
+  .chapter-packaging { padding-top: 4svh; gap: clamp(8px, 1.5svh, 16px); }
+  .chapter-packaging .chapter-heading .eyebrow { margin-bottom: 2svh; }
+  .chapter-packaging .chapter-heading h2 { font-size: min(16vw, 9svh, 96px); }
+  .chapter-packaging .packaging-art { height: min(105vw, 74svh - 212px - env(safe-area-inset-bottom, 0px), 640px); }
+  .chapter-packaging .chapter-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: none;
+  }
+  .chapter-packaging .study-views {
+    order: -1;
+    align-self: center;
+    margin: 0 0 22px;
+  }
+}
+@media (max-width: 899px) and (max-height: 740px) {
+  .chapter-packaging .chapter-heading h2 { font-size: min(14.9vw, 8svh); }
+  .chapter-packaging .chapter-heading h2 br { display: none; }
+  .chapter-packaging .packaging-art { height: min(105vw, 81svh - 205px - env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 899px) and (max-height: 519px) {
+  .chapter-packaging .chapter-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .chapter-packaging .chapter-heading .eyebrow { margin: 0; }
+  .chapter-packaging .chapter-heading h2 { font-size: min(8vw, 8svh); }
+  .chapter-packaging .packaging-art { height: max(72px, 86svh - 205px - env(safe-area-inset-bottom, 0px)); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) and (animation-range: contain) {
     html.native-storefront:not(.native-motion-off) {
@@ -23,14 +59,17 @@
 
       .mindset-poster {
         view-timeline-name: --mindset-entry;
+        /* Wide touchscreens use the single-line poster with smaller margins. */
+        --word-travel: 14vw;
+        @media (min-width: 900px) { --word-travel: 4vw; }
       }
       .mindset-word {
         animation: mobile-word-enter auto linear backwards;
         animation-timeline: --mindset-entry;
         animation-range: var(--chapter-range);
       }
-      .mindset-get { --word-offset: -18vw; }
-      .mindset-built { --word-offset: 18vw; }
+      .mindset-get { --word-offset: calc(-1 * var(--word-travel)); }
+      .mindset-built { --word-offset: var(--word-travel); }
 
       .packaging-art {
         view-timeline-name: --pack-entry;

@@ -6,10 +6,10 @@ export async function checkVisiblePhoneMotion(page) {
   const frame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const settle=async y=>{scrollTo({top:y,behavior:'instant'});await frame();};
   const targets=[
-   {name:'Shop artwork',node:'.purchase-art-stage',paint:'.purchase-flavour-image',clip:'.purchase-art'},
+   {name:'Shop artwork',node:'.purchase-art-stage',paint:'.purchase-pack-image',clip:'.purchase-art'},
    {name:'GET',node:'.mindset-get',text:true,clip:'.mindset-pin'},
    {name:'BUILT',node:'.mindset-built',text:true,clip:'.mindset-pin'},
-   {name:'Packaging pouch',node:'.packaging-reveal',paint:'.packaging-reveal .pouch-front',clip:'.packaging-art'},
+   {name:'Packaging pouch',node:'.packaging-reveal',paint:'.packaging-reveal .pouch-image:not([aria-hidden="true"])',clip:'.packaging-art'},
    ...Array.from(document.querySelectorAll('.faq-rule'),(el,i)=>({name:'FAQ rule '+(i+1),el})),
    {name:'Contact red stroke',node:'.contact-stroke-red'},
    {name:'Contact silver stroke',node:'.contact-stroke-silver'},
@@ -47,6 +47,9 @@ export async function checkVisiblePhoneMotion(page) {
    targets.forEach((target,i)=>samples[i].push({...read(target),y:scrollY}));
    if(scrollY>=maxY()-1)break;
   }
+  // A sampled step can be one pixel short of the end. Let the browser clamp
+  // to its actual maximum before checking the footer's fractional bounds.
+  await settle(document.scrollingElement.scrollHeight);
   const bottom=scrollY,footer=document.querySelector('footer').getBoundingClientRect();
   const footerReached=footer.bottom<=innerHeight+1 && footer.bottom>0;
   const results=[];

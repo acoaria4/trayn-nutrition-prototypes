@@ -1,2 +1,19 @@
-<section class="simple-page section-shell"><h1>{{ page.title | escape }}</h1>{% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% elsif page.handle == 'contact' and shop.email != blank %}<div class="rte"><p>For product enquiries and customer support.</p><p><a href="mailto:{{ shop.email | escape }}">{{ shop.email | escape }}</a></p></div>{% endif %}<a class="study-link" href="{{ routes.root_url }}">Return to TRAYN ↗</a></section>
+{% if page.handle == 'contact' and page.content == blank and shop.email != blank %}
+  <section class="support-page section-shell" aria-labelledby="support-title">
+    <p class="eyebrow">Product questions &amp; order support</p>
+    <h1 id="support-title">{{ page.title | escape }}<span aria-hidden="true">.</span></h1>
+    <a class="contact-email" href="mailto:{{ shop.email | escape }}">
+      <span>{{ shop.email | escape }}</span>
+      <span class="contact-arrow" aria-hidden="true">↗</span>
+    </a>
+    <p class="support-prompt">For help with an order, include your order number and a brief description of the issue.</p>
+    <a class="study-link" href="{{ routes.root_url }}">Return to TRAYN <span aria-hidden="true">↗</span></a>
+  </section>
+{% else %}
+  <section class="simple-page section-shell">
+    <h1>{{ page.title | escape }}</h1>
+    {% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
+    <a class="study-link" href="{{ routes.root_url }}">Return to TRAYN <span aria-hidden="true">↗</span></a>
+  </section>
+{% endif %}
 {% schema %}{"name":"Page","settings":[]}{% endschema %}

@@ -4,6 +4,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import { chromium,webkit,devices } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import {checkVisiblePhoneMotion} from './phone-motion.mjs';
+import {readPosterWords, assertPosterTravel} from './poster-motion.mjs';
 import {createRenderer} from '../scripts/preview.mjs';
 const chromeOptions={...(process.env.PLAYWRIGHT_CHROME_PATH?{executablePath:process.env.PLAYWRIGHT_CHROME_PATH}:process.platform==='darwin'?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}:process.platform==='win32'?{channel:'chrome'}:{}),headless:true};
 async function mockPage(browser,{width=1280,available=true,failAdd=false,failSection=false,pageType='index',js=true,height=844,reducedMotion='no-preference',mobile=false,device={},retailContent=false,quantityRule={min:1,increment:1,max:null},additionalVariants=[]}={}) {
@@ -118,22 +119,30 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptio
   try {
    const {page,errors}=await mockPage(browser,{width,height,available:false,mobile:width<900});
    await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(150);
-   const art=page.locator('.purchase-flavour-image');
+   const art=page.locator('.purchase-pack-image');
    await page.locator('#purchase').evaluate(el=>el.scrollIntoView());
-   await page.waitForFunction(()=>{const img=document.querySelector('.purchase-flavour-image');return img.complete && img.naturalWidth>0;});await art.evaluate(el=>el.decode());assert.equal(await art.getAttribute('alt'),'Dark chocolate folds sweeping around two fractured chocolate pieces against black');
+   await art.evaluate(el=>el.decode());
+   assert.equal(await art.getAttribute('alt'),'TRAYN Belgian Chocolate 500 g front pack');
+   assert.equal(await page.locator('img[src*="flavour-flow"]').count(),1);
+   assert.match(await page.locator('.hero-cocoa').getAttribute('src'),/flavour-flow/);
    assert.equal(await page.locator('.purchase-image-pending').count(),0);
    assert.equal(await art.evaluate(el=>getComputedStyle(el).transform),'none');
-   assert.match(await art.getAttribute('src'),/belgian-chocolate-flavour/);
+   assert.match(await art.getAttribute('src'),/belgian-chocolate-wpc-front-retail/);
    await page.locator('#purchase').evaluate(el=>el.scrollIntoView());await page.waitForTimeout(150);
    await page.screenshot({path:`artifacts/shop-art-${name.replaceAll(' ','-')}.png`});
    const shop=page.locator('.purchase-section--flavour');
    const bounds=await shop.evaluate(el=>({top:el.getBoundingClientRect().top+scrollY,width:el.getBoundingClientRect().width,height:el.offsetHeight,gallery:el.querySelector('.purchase-gallery').getBoundingClientRect().toJSON(),copy:el.querySelector(innerWidth<900?'.purchase-copy h2':'.purchase-copy').getBoundingClientRect().toJSON(),border:getComputedStyle(el).borderTopWidth}));
-   assert.equal(bounds.border,'0px');assert.ok(Math.abs(bounds.gallery.width-bounds.width)<2,JSON.stringify(bounds));
-   if(width<900){assert.ok(bounds.gallery.height<=280);assert.ok(bounds.copy.bottom<=bounds.gallery.top+1);}
-   else {
-    assert.ok(bounds.copy.height<height-80,JSON.stringify(bounds.copy));
-    assert.ok(Math.abs((await art.boundingBox()).width/width-.84)<.01);
-   }
+   assert.equal(bounds.border,'0px');
+   assert.ok(bounds.copy.right<=bounds.gallery.left && bounds.gallery.right<=width,JSON.stringify(bounds));
+   const pack=await art.boundingBox(),button=await shop.locator('[data-add-button]').boundingBox();
+   assert.ok(pack.width>width*.22 && pack.height>100,JSON.stringify(pack));
+   assert.ok(button.y+button.height<=height-12,JSON.stringify(button));
+   if(width<900){
+    assert.ok(bounds.gallery.height<=280);
+    const price=await shop.locator('.purchase-price').boundingBox();
+    assert.ok(price.y>=bounds.copy.bottom && price.y-bounds.copy.bottom<36,JSON.stringify({price,bounds}));
+    assert.ok(button.y>=bounds.gallery.bottom);
+   }else assert.ok(bounds.copy.height<height-80,JSON.stringify(bounds.copy));
    if(width<900){
     assert.equal(await page.locator('.pin-spacer').count(),0);
     const poster=page.locator('.mindset-poster'),words=poster.locator('.mindset-word');
@@ -145,7 +154,7 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptio
      for(const viewportFraction of [.97,.3,.97]){
       await page.evaluate(y=>scrollTo({top:y,behavior:'instant'}),top-height*viewportFraction);
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-      poses.push(await words.evaluateAll(els=>els.map(el=>new DOMMatrix(getComputedStyle(el).transform).m41)));
+      poses.push((await readPosterWords(page)).map(word=>word.x));
      }
      assert.ok(poses[1][0]-poses[0][0]>8 && poses[0][1]-poses[1][1]>8,'GET and BUILT move in from opposite sides');
      assert.ok(poses[0].every((x,i)=>Math.abs(x-poses[2][i])<2),'Reverse scroll restores both words');
@@ -172,7 +181,7 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptio
    const positions=[];
    for(const phase of [.1,.5,.85]) {
     await page.evaluate(y=>window.scrollTo(0,y),interval.start+(interval.end-interval.start)*phase);await page.waitForTimeout(100);
-    const states=await page.locator('.mindset-word').evaluateAll(words=>words.map(el=>({x:new DOMMatrix(getComputedStyle(el).transform).m41,progress:Number(el.dataset.motionProgress),top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,header:document.querySelector('.study-header').offsetHeight})));
+    const states=await readPosterWords(page);
     for(const [index,state] of states.entries()) {
      assert.ok(Math.abs(state.progress-phase)<.04,JSON.stringify({phase,state}));
      assert.ok(state.top>state.header+10 && state.top<height-24,JSON.stringify(state));
@@ -188,8 +197,7 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptio
     positions.push(states.map(s=>s.x));
     await page.screenshot({path:`artifacts/mindset-${Math.round(phase*100)}-${name.replaceAll(' ','-')}.png`});
    }
-   assert.ok(positions[2][0]-positions[0][0]>(width>=900?200:100));
-   assert.ok(positions[0][1]-positions[2][1]>(width>=900?200:100));
+   assertPosterTravel(positions);
    await page.screenshot({path:`artifacts/mindset-mid-${name.replaceAll(' ','-')}.png`});
    await page.evaluate(y=>window.scrollTo(0,y),interval.end+8);await page.waitForTimeout(100);
    assert.equal(await page.locator('.mindset-poster').getAttribute('data-motion-progress'),'1.000');
@@ -217,6 +225,52 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptio
   } finally {await browser.close();}
  });
 }
+test('desktop flavour frame keeps the pouch centred and clear of the buying details',async()=>{
+ const browser=await chromium.launch(chromeOptions);
+ try {
+  for(const [width,height] of [[1440,900],[912,1050],[1366,620]]){
+   const {page,context,errors}=await mockPage(browser,{width,height});
+   await page.waitForSelector('.has-hero-motion');
+   await page.evaluate(()=>document.fonts.ready);
+   const story=page.locator('.hero-story');
+   await story.evaluate(el=>scrollTo({top:Number(el.dataset.scrollEnd)-24,behavior:'instant'}));
+   await page.waitForFunction(()=>Number(document.querySelector('.hero-story').dataset.heroProgress)>.95);
+   await page.waitForFunction(()=>document.querySelector('.hero-cocoa').naturalWidth>0);
+   assert.equal(await story.locator('.hero-cocoa').evaluate(img=>Number(getComputedStyle(img).opacity)),1);
+   const state=await story.evaluate(el=>{
+    const box=selector=>el.querySelector(selector).getBoundingClientRect();
+    const pack=box('.hero-product-pose'),scene=box('.hero-scene');
+    const shop=box('.hero-flavour .study-link');
+    return {
+     offset:Math.abs(pack.top+pack.height/2-(scene.top+scene.height/2)),
+     gap:box('.hero-flavour h2').left-pack.right,
+     linkInView:shop.bottom<=scene.bottom && shop.top>scene.top,
+    };
+   });
+   assert.ok(state.offset<2 && state.gap>0 && state.linkInView,JSON.stringify({width,height,state}));
+   // The desktop highlight should be ready while invisible, then cross the
+   // pack on reverse scroll without changing the position of the artwork.
+   const light=story.locator('.hero-light');
+   const idle=await light.evaluate(el=>{
+    const style=getComputedStyle(el);
+    return {opacity:style.opacity,prepared:style.willChange.split(/,\s*/)};
+   });
+   assert.equal(idle.opacity,'0');
+   assert.ok(['transform','opacity'].every(prop=>idle.prepared.includes(prop)));
+   // At 77% the glint has finished its sweep and only just begun fading.
+   await story.evaluate(el=>scrollTo({top:Number(el.dataset.scrollStart)+.77*Number(el.dataset.scrollDistance),behavior:'instant'}));
+   await page.waitForFunction(()=>Math.abs(Number(document.querySelector('.hero-story').dataset.heroProgress)-.77)<.005);
+   assert.ok(await light.evaluate(el=>{
+    const style=getComputedStyle(el);
+    const glow=el.getBoundingClientRect(), pack=el.parentElement.getBoundingClientRect();
+    return Number(style.opacity)>.6 && style.backgroundImage!=='none' && Math.abs(glow.x-pack.x)<3;
+   }), 'Reversing into the hero restores the visible glint centred on the pouch');
+   assert.deepEqual(errors,[]);
+   await context.close();
+  }
+ } finally {await browser.close();}
+});
+
 test('reduced motion and no JavaScript retain the shop artwork and readable label',async()=>{
  const browser=await chromium.launch(chromeOptions);
  try {
@@ -234,7 +288,7 @@ test('reduced motion and no JavaScript retain the shop artwork and readable labe
    assert.ok(staticHero.overlap<=1);assert.deepEqual(staticHero.opacity,['1','1']);assert.equal(staticHero.animated,'none');
    assert.ok(await hero.getByRole('link',{name:/Shop Belgian Chocolate/}).first().isVisible());
    await page.locator('#purchase').evaluate(el=>el.scrollIntoView());
-   await page.waitForFunction(()=>{const img=document.querySelector('.purchase-flavour-image');return img.complete && img.naturalWidth>0;});
+   await page.waitForFunction(()=>{const img=document.querySelector('.purchase-pack-image');return img.complete && img.naturalWidth>0;});
    assert.equal(await page.locator('.pin-spacer').count(),0);
    assert.equal(await page.locator('.purchase-art-stage').evaluate(el=>getComputedStyle(el).transform),'none');
    assert.equal(await page.locator('html.lenis').count(),0);
@@ -266,11 +320,20 @@ test('desktop wheel interpolation, reversal, keyboard, anchors and modal scroll 
   await page.locator('.desktop-navigation a').first().click();await page.waitForTimeout(300);
   const purchaseY=await page.locator('#purchase').evaluate(el=>el.getBoundingClientRect().top);
   assert.ok(purchaseY>=70&&purchaseY<110,String(purchaseY));
-  await page.locator('[data-cart-open]').click();await page.waitForTimeout(100);
   const bodyY=await page.evaluate(()=>scrollY);
+  const opener=page.locator('[data-cart-open]');
+  const rect=await opener.boundingBox();
+  await page.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
+  await page.locator('#cart-drawer[open]').waitFor();
   await page.mouse.move(500,450);await page.mouse.wheel(0,400);await page.waitForTimeout(250);
   assert.equal(await page.evaluate(()=>scrollY),bodyY);
   await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>document.activeElement.matches('[data-cart-open]'));
+  assert.equal(await page.evaluate(()=>scrollY),bodyY);
+  const shopLink=page.locator('.desktop-navigation .header-shop');
+  await shopLink.hover();
+  await page.waitForTimeout(250);
+  assert.deepEqual(await shopLink.evaluate(el=>[getComputedStyle(el).color,getComputedStyle(el).backgroundColor]),['rgb(9, 9, 9)','rgb(245, 244, 240)']);
   await page.locator('[data-study-inspect]').click();
   await page.getByRole('button',{name:'Zoom In'}).click();
   const canvas=page.locator('.inspector-canvas');await canvas.hover();
@@ -351,7 +414,7 @@ test('TRAYN Nutrition website naming and Shopify amount formatting retain fracti
   const renderer=createRenderer({currency});renderer.globals.product.variants[0].price=amount;
   renderer.globals.shop.name='Trayn Nutrition';renderer.globals.page_title='Trayn Nutrition';
   const html=await renderer.renderPage();
-  assert.match(html,/<title>Premium Whey Protein \| TRAYN Nutrition<\/title>/);
+  assert.match(html,/<title>TRAYN Nutrition \| Premium Whey Protein Concentrate<\/title>/);
   assert.match(html,/<meta property="og:site_name" content="TRAYN Nutrition">/);
   assert.equal(html.match(/data-payable-amount>([^<]*)<\/span>/)[1].trim(),expected);
  }
@@ -501,7 +564,7 @@ for(const [name,engine,options,width,height,device] of [
    await story.locator('.hero-scroll').click();
    await page.waitForFunction(()=>location.hash==='#purchase');
    const shop=await page.locator('#purchase').evaluate(el=>({title:el.querySelector('h2').getBoundingClientRect().toJSON(),art:el.querySelector('.purchase-gallery').getBoundingClientRect().toJSON(),header:document.querySelector('.study-header').offsetHeight}));
-   assert.ok(shop.title.top>=shop.header-1 && shop.title.bottom<=shop.art.top+1,'Shop heading clears the header and illustration');
+   assert.ok(shop.title.top>=shop.header-1 && shop.title.right<=shop.art.left,'Shop heading clears the header and the pack beside it');
    assert.ok(await page.locator('[data-add-button]').isEnabled());
    assert.equal(await page.locator('.pin-spacer, html.lenis').count(),0);
    assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>new URL(e.name).pathname.endsWith('/trayn-motion.js'))),false);
@@ -522,23 +585,38 @@ for(const [name,engine,options,width]of [['desktop',chromium,chromeOptions,1280]
    assert.match(await page.locator('.retail-media-panel:visible img').getAttribute('src'),/front-retail/);
    const radios=page.getByRole('radio');await radios.nth(0).focus();await page.keyboard.press('ArrowRight');
    assert.ok(await radios.nth(1).isChecked());
+   const focused=await radios.nth(1).boundingBox();
+   assert.ok(focused.width>=24 && focused.height>=24 && focused.y>=0 && focused.y+focused.height<=900, JSON.stringify(focused));
    assert.match(await page.locator('.retail-media-panel:visible img').getAttribute('src'),/back-manufacturer-blank/);
    await page.keyboard.press('ArrowRight');assert.ok(await radios.nth(2).isChecked());
    assert.match(await page.locator('.retail-media-panel:visible img').getAttribute('src'),/label-manufacturer-blank/);
    await radios.nth(0).focus();await page.keyboard.press('Space');
    await page.evaluate(()=>window.scrollTo(0,0));await page.evaluate(()=>document.fonts.ready);
    await mkdir('artifacts',{recursive:true});await page.screenshot({path:`artifacts/retail-product-${name.replaceAll(' ','-')}.png`});
-   await page.locator('.retail-product-detail summary').first().click();
+   assert.equal(await page.locator('.seo-product-nav').count(),0);
+   assert.equal(await page.locator('.study-footer').getByRole('link',{name:/Shop all/}).count(),1);
+   const summaries=page.locator('.retail-product-detail > summary');
+   assert.equal(await summaries.count(),3);
+   assert.ok(await summaries.evaluateAll(rows=>rows.every(row=>{
+    const vertical=getComputedStyle(row,'::after');
+    return vertical.content!=='none' && vertical.opacity==='1' && vertical.transform!=='none' && row.offsetHeight>=44;
+   })), 'All product disclosures have a visible plus stroke and a full-height target');
+   await summaries.first().click();
    assert.ok(await page.locator('.retail-product-detail').first().evaluate(el=>el.open));
+   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.retail-product-detail[open] > summary'),'::after').opacity==='0');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    assert.deepEqual((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations,[]);
    assert.deepEqual(errors,[]);
    if(name==='desktop'){
-    const nojs=await mockPage(browser,{pageType:'product',retailContent:true,js:false,available:false,width:390});
+    const nojs=await mockPage(browser,{pageType:'product',retailContent:true,js:false,available:false,width:390,reducedMotion:'reduce'});
     await nojs.page.getByRole('radio').nth(0).focus();await nojs.page.keyboard.press('ArrowRight');
     assert.ok(await nojs.page.getByRole('radio').nth(1).isChecked());
-    await nojs.page.locator('.retail-product-detail summary').last().click();
+    const last=nojs.page.locator('.retail-product-detail summary').last();
+    await last.press('Enter');
     assert.ok(await nojs.page.locator('.retail-product-detail').last().evaluate(el=>el.open));
+    assert.equal(await last.evaluate(el=>getComputedStyle(el,'::after').opacity),'0');
+    await last.press('Space');
+    assert.equal(await last.evaluate(el=>getComputedStyle(el,'::after').opacity),'1');
     await nojs.context.close();
    }
   }finally{await browser.close();}

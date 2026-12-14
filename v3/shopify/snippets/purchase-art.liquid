@@ -1,10 +1,19 @@
 {% doc %}
-  Presents the Belgian Chocolate flavour campaign artwork independently of the pouch.
+  Show the retail pack beside the homepage controls. Keep the flavour image as
+  the product page fallback if the merchant has not supplied product media.
+  @param {boolean} is_main - Whether the image belongs to the product page.
   @param {string} [image_loading] - Eager for the product page, lazy below the home hero.
   @param {string} [image_priority] - High for the product page, auto below the hero.
 {% enddoc %}
 <figure class="purchase-art">
   <div class="purchase-art-stage">
-    <img class="purchase-flavour-image" src="{{ 'belgian-chocolate-flavour-flow-1536.webp' | asset_url }}" srcset="{{ 'belgian-chocolate-flavour-flow-960.webp' | asset_url }} 960w, {{ 'belgian-chocolate-flavour-flow-1536.webp' | asset_url }} 1536w" sizes="(min-width: 900px) 84vw, 145vw" width="1536" height="1024" loading="{{ image_loading | default: 'lazy' }}" fetchpriority="{{ image_priority | default: 'auto' }}" decoding="async" alt="{{ 'products.flavour_image.alt' | t | escape }}">
+    {% unless is_main %}
+      <img class="purchase-pack-image" src="{{ 'belgian-chocolate-wpc-front-retail.webp' | asset_url }}"
+        srcset="{{ 'whey-front-640.webp' | asset_url }} 640w, {{ 'belgian-chocolate-wpc-front-retail.webp' | asset_url }} 1024w"
+        sizes="(max-width: 599px) 33vw, (max-width: 899px) 30vw, min(42vw, 48svh)"
+        width="1024" height="1536" loading="lazy" decoding="async" alt="TRAYN Belgian Chocolate 500 g front pack">
+    {% else %}
+      <img class="purchase-flavour-image" src="{{ 'belgian-chocolate-flavour-flow-1536.webp' | asset_url }}" srcset="{{ 'belgian-chocolate-flavour-flow-960.webp' | asset_url }} 960w, {{ 'belgian-chocolate-flavour-flow-1536.webp' | asset_url }} 1536w" sizes="(min-width: 900px) 84vw, 145vw" width="1536" height="1024" loading="{{ image_loading | default: 'lazy' }}" fetchpriority="{{ image_priority | default: 'auto' }}" decoding="async" alt="{{ 'products.flavour_image.alt' | t | escape }}">
+    {% endunless %}
   </div>
 </figure>

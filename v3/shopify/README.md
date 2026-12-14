@@ -42,7 +42,34 @@ For a Shopify development preview after signing in:
 npm run theme:dev
 ```
 
-`build` compiles `scripts/storefront-entry.js` and combines the frozen V3 CSS snapshot with `scripts/commerce.css`. Theme sections remain editable and are not regenerated. `scripts/import-v3.mjs` records the initial import only; do not rerun it over edited Liquid sections.
+`build` compiles `scripts/storefront-entry.js` and `scripts/desktop-motion.js`. It layers the commerce, mobile motion, mobile chapter, feedback and support styles in `scripts/` over the frozen V3 CSS snapshot. It also bundles `scripts/collection.css` and `scripts/product-gallery.css` into `assets/trayn-pages.css` for collection and product pages. Edit these sources and run the build to regenerate the assets. Theme sections remain editable. Keep `scripts/import-v3.mjs` for reference only, as rerunning the import would overwrite edited Liquid sections.
+
+### Local jury preview
+
+This optional mode renders the retail product with sample stock, responsive images, a simulated cart, checkout disabled and local copies of the public policies. It requires the Node module `sharp` installed locally or available through `NODE_PATH`. From this directory in PowerShell, run the following after building.
+
+```powershell
+if (!(Test-Path -LiteralPath 'preview/policies.json')) {
+  node --use-system-ca scripts/preview-policies.mjs
+}
+$env:JURY_PREVIEW = '1'
+$env:PORT = '4193'
+node scripts/preview.mjs
+```
+
+Open [the local store](http://127.0.0.1:4193/). The policy script reads public pages and saves a local snapshot. Run it separately to refresh the snapshot. The preview runs on loopback and never submits orders. Speed measurements omit the live Shopify service, CDN and third-party scripts. Use a fresh shell for the default preview.
+
+For a local Contact timing comparison, run `node scripts/profile-contact.mjs 4193` with the preview port. The script measures a direct visit and a visit after screenshot comparisons. It saves both browser traces and the full frame timings summary in `artifacts/contact-profile/`. Run it separately from the browser suite to limit timing noise.
+
+### Label and storefront copy
+
+The label section shortcuts and nutrient highlights use the approved 2711 × 3600 artwork. If that artwork changes, check the coordinates in `scripts/motion/interactions.js` and rerun `tests/label-navigation.test.mjs` at phone and desktop widths. The original PDF remains available without JavaScript.
+
+The Belgian Chocolate summary in `snippets/purchase-panel.liquid` only substitutes cocoa and mixing details for the original campaign introduction when the full original summary matches. The refund layout adds headings at known sentence boundaries and links the store email where it appears in the order instructions. These display changes leave the merchant records intact.
+
+### Homepage sharing image
+
+The homepage uses the merchant's selected sharing image when available. Its fallback, `assets/trayn-whey-share.jpg`, is a 1200 × 630 capture of the Belgian Chocolate hero. To regenerate it after changing the campaign, run `node scripts/share-card.mjs` from this directory in a second shell while the jury preview is running. Set `PORT` to the same preview port in both shells. The capture uses the local theme, hides storefront controls and leaves the original pack artwork untouched.
 
 ## Theme editor
 

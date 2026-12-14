@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {chromium,webkit,devices} from '@playwright/test';
 import {checkVisiblePhoneMotion} from './phone-motion.mjs';
+import {readPosterWords, assertPosterTravel} from './poster-motion.mjs';
 import {mkdir} from 'node:fs/promises';
 const preview=process.env.SHOPIFY_TEST_URL || 'https://trayn-nutrition.myshopify.com?preview_theme_id=192540770592';
 const expectedRole=process.env.SHOPIFY_TEST_ROLE || 'unpublished';
@@ -76,10 +77,10 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptio
    if(width>=900){await page.mouse.move(600,420);await page.mouse.wheel(0,240);await page.waitForTimeout(750);assert.ok(Math.abs((await page.evaluate(()=>scrollY))-240)<2);}
   }
   await page.locator('#purchase').evaluate(el=>el.scrollIntoView());
-  await page.waitForFunction(()=>{const img=document.querySelector('.purchase-flavour-image');return img?.complete && img.naturalWidth>0;});
-  assert.match(await page.locator('.purchase-flavour-image').getAttribute('src'),/belgian-chocolate-flavour/);
+  await page.waitForFunction(()=>{const img=document.querySelector('.purchase-pack-image');return img?.complete && img.naturalWidth>0;});
+  assert.match(await page.locator('.purchase-pack-image').getAttribute('src'),/belgian-chocolate-wpc-front-retail/);
   if(process.env.SHOPIFY_TEST_SCENE==='1') {
-   await page.locator('.purchase-flavour-image').evaluate(async img=>{
+   await page.locator('.purchase-pack-image').evaluate(async img=>{
     for(let attempt=0;attempt<3;attempt++){
      const source=img.currentSrc;
      try{await img.decode();if(source===img.currentSrc)break;}
@@ -87,11 +88,12 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptio
     }
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
    });
-   assert.match(await page.locator('.purchase-flavour-image').getAttribute('src'),/flavour-flow/);
+   assert.equal(await page.locator('img[src*="flavour-flow"]').count(),1);
    const scene=await page.locator('.purchase-section--flavour').evaluate(el=>({gallery:el.querySelector('.purchase-gallery').getBoundingClientRect().toJSON(),copy:el.querySelector(innerWidth<900?'.purchase-copy h2':'.purchase-copy').getBoundingClientRect().toJSON(),border:getComputedStyle(el).borderTopWidth}));
-   assert.equal(scene.border,'0px');assert.ok(Math.abs(scene.gallery.width-width)<2);
-   if(width<900){assert.ok(scene.gallery.height<=280);assert.ok(scene.copy.bottom<=scene.gallery.top+1);}
-   await page.screenshot({path:`artifacts/shopify-${name}-flavour-flow.png`});
+   assert.equal(scene.border,'0px');assert.ok(scene.copy.right<=scene.gallery.left);
+   assert.ok(scene.gallery.right<=width);
+   if(width<900)assert.ok(scene.gallery.height<=280);
+   await page.screenshot({path:`artifacts/shopify-${name}-purchase-pack.png`});
   }
   if(nativePhone){
    if(process.env.SHOPIFY_TEST_VISIBLE_MOTION==='1')await checkVisiblePhoneMotion(page);
@@ -110,7 +112,7 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptio
    const positions=[];
    for(const phase of [.1,.5,.85]) {
     await page.evaluate(y=>window.scrollTo(0,y),interval.start+(interval.end-interval.start)*phase);await page.waitForTimeout(120);
-    const states=await page.locator('.mindset-word').evaluateAll(words=>words.map(el=>({x:new DOMMatrix(getComputedStyle(el).transform).m41,progress:Number(el.dataset.motionProgress),y:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,header:document.querySelector('.study-header').offsetHeight})));
+    const states=await readPosterWords(page);
     assert.equal(states[0].progress,states[1].progress);assert.ok(Math.abs(states[0].progress-phase)<.05);
     if(phase>.8) {
      const brand=await page.locator('.mindset-brand').evaluate(el=>({opacity:Number(getComputedStyle(el).opacity),bounds:el.getBoundingClientRect().toJSON()}));
@@ -118,13 +120,12 @@ for(const [name,engine,options,width,height] of [['desktop',chromium,chromeOptio
      const words=await page.locator('.mindset-word').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().toJSON()));
      for(const word of words)assert.ok(brand.bounds.bottom<=word.top || brand.bounds.top>=word.bottom || brand.bounds.right<=word.left || brand.bounds.left>=word.right);
     }
-    assert.ok(states[0].y>states[0].header+10 && states[1].y<height-24);
+    assert.ok(states[0].top>states[0].header+10 && states[1].top<height-24);
     if(phase>.8) assert.ok(states.every(s=>s.bottom<height-24));
     positions.push(states.map(s=>s.x));
     await page.screenshot({path:`artifacts/shopify-${name}-mindset-${Math.round(phase*100)}.png`});
    }
-   assert.ok(positions[2][0]-positions[0][0]>(width>=900?200:100));
-   assert.ok(positions[0][1]-positions[2][1]>(width>=900?200:100));
+   assertPosterTravel(positions);
    assert.equal(await page.locator('.pin-spacer').count(),width>=900?2:1);
    await page.screenshot({path:`artifacts/shopify-${name}-mindset.png`});
    const redY=await page.locator('.product-intro').evaluate(el=>{const header=document.querySelector('.study-header').offsetHeight;return el.getBoundingClientRect().top+scrollY-header-(innerHeight-header)*.48;});

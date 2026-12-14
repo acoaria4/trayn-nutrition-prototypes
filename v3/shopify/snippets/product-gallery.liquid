@@ -3,16 +3,57 @@
   @param {product} gallery_product - Product whose native media is displayed.
   @param {string} gallery_id - Unique section identifier.
 {% enddoc %}
-<fieldset class="retail-gallery" style="--media-count: {{ gallery_product.media.size }}">
-<legend class="retail-gallery-legend">Product images</legend>
-{% for media in gallery_product.media %}
-{% assign media_alt = media.alt | default: gallery_product.title %}
-{% assign media_loading = 'lazy' %}{% assign media_priority = 'auto' %}{% if forloop.first %}{% assign media_loading = 'eager' %}{% assign media_priority = 'high' %}{% endif %}
-<input class="retail-media-control" type="radio" name="gallery-{{ gallery_id }}" id="media-{{ gallery_id }}-{{ forloop.index }}" aria-label="{{ media_alt | escape }}" aria-controls="media-panel-{{ gallery_id }}-{{ forloop.index }}" {% if forloop.first %}checked{% endif %}>
-<label class="retail-media-thumb" for="media-{{ gallery_id }}-{{ forloop.index }}">{{ media.preview_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}<span>View {{ forloop.index }}</span></label>
-<figure class="retail-media-panel" id="media-panel-{{ gallery_id }}-{{ forloop.index }}">
-{% if media.media_type == 'image' %}<a href="{{ media.preview_image | image_url: width: 2711 }}" target="_blank" rel="noopener noreferrer" aria-label="Open full image: {{ media_alt | escape }}">{{ media.preview_image | image_url: width: 1200 | image_tag: widths: '360, 600, 900, 1200', sizes: '(min-width: 900px) 45vw, 90vw', loading: media_loading, fetchpriority: media_priority, alt: media_alt }}</a>{% else %}{{ media | media_tag: image_size: '900x', controls: true, preload: 'none' }}{% endif %}
-</figure>
-{% endfor %}
+<fieldset class="retail-gallery" style="--media-count: {{ gallery_product.media.size | at_most: 4 }}">
+  <legend class="retail-gallery-legend">{{ 'products.gallery.title' | t }}</legend>
+  {% for media in gallery_product.media %}
+    {% assign media_alt = media.alt | default: gallery_product.title %}
+    {% assign media_name = media_alt | downcase %}
+    {% if media_name contains 'front pack' %}
+      {% assign view_name = 'products.gallery.front' | t %}
+    {% elsif media_name contains 'back pack' %}
+      {% assign view_name = 'products.gallery.back' | t %}
+    {% elsif media_name contains 'product label' %}
+      {% assign view_name = 'products.gallery.label' | t %}
+    {% else %}
+      {% assign view_name = 'products.gallery.view' | t | append: ' ' | append: forloop.index %}
+    {% endif %}
+    {% assign media_loading = 'lazy' %}
+    {% assign media_priority = 'auto' %}
+    {% if forloop.first %}
+      {% assign media_loading = 'eager' %}
+      {% assign media_priority = 'high' %}
+    {% endif %}
+    {% assign media_sizes = '(min-width: 900px) 42vw, 90vw' %}
+    {% if gallery_product.handle == 'trayn-whey-rich-chocolate' %}
+      {% assign media_sizes = '(min-width: 900px) min(33vw, 480px), min(62vw, 300px)' %}
+    {% endif %}
+    <label class="retail-media-thumb">
+      <input class="retail-media-control" type="radio" name="gallery-{{ gallery_id }}"
+        aria-label="{{ view_name | escape }} — {{ media_alt | escape }}"
+        aria-controls="media-panel-{{ gallery_id }}-{{ forloop.index }}" {% if forloop.first %}checked{% endif %}>
+      {{ media.preview_image | image_url: width: 144 | image_tag: loading: 'lazy', fetchpriority: 'low', alt: '' }}
+      <span>{{ view_name | escape }}</span>
+    </label>
+    <figure class="retail-media-panel" id="media-panel-{{ gallery_id }}-{{ forloop.index }}">
+      {% if media.media_type == 'image' %}
+        <a href="{{ media.preview_image | image_url: width: 2711 }}" target="_blank" rel="noopener noreferrer"
+          aria-label="{{ 'products.gallery.full' | t | escape }}: {{ media_alt | escape }}">
+          {% if gallery_product.handle == 'trayn-whey-rich-chocolate' and media_name contains 'pack' %}
+            {{ media.preview_image | image_url: width: 900 | image_tag: widths: '240, 320, 420, 480, 600, 720, 900', sizes: media_sizes, loading: media_loading, fetchpriority: media_priority, alt: media_alt }}
+          {% else %}
+            {{ media.preview_image | image_url: width: 1200 | image_tag: widths: '240, 320, 420, 480, 600, 720, 900, 1200', sizes: media_sizes, loading: media_loading, fetchpriority: media_priority, alt: media_alt }}
+          {% endif %}
+          <span class="retail-zoom" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+              <circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M10 6.5v7M6.5 10h7"/>
+            </svg>
+          </span>
+        </a>
+      {% else %}
+        {{ media | media_tag: image_size: '900x', controls: true, preload: 'none' }}
+      {% endif %}
+    </figure>
+  {% endfor %}
+  <span class="retail-media-status" role="status" data-error="{{ 'products.gallery.unavailable' | t | escape }}"></span>
 </fieldset>
 

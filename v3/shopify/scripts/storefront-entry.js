@@ -1,4 +1,5 @@
 import './commerce.js';
+import './product-gallery.js';
 import { initializeInteractions } from './motion/interactions.js';
 import { requestMotionRefresh, setMotionRefresh } from './motion/refresh.js';
 
@@ -11,18 +12,7 @@ if(header) {
  const measure=()=>{const next=header.offsetHeight;if(next===height)return;height=next;document.documentElement.style.setProperty('--header-height',`${next}px`);requestMotionRefresh();};
  new ResizeObserver(measure).observe(header);measure();
 }
-document.querySelectorAll('[data-study-back]').forEach(image=>image.hidden=false);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-document.querySelectorAll('[data-study-view]').forEach(link=>link.addEventListener('click',event=> {
- if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
- event.preventDefault();const back=link.dataset.studyView==='back';
- document.body.classList.toggle('is-instant',reduced.matches||event.detail===0);
- document.body.dataset.packView=back?'back':'front';
- document.querySelectorAll('[data-study-front]').forEach(image=>image.setAttribute('aria-hidden',String(back)));
- document.querySelectorAll('[data-study-back]').forEach(image=>image.setAttribute('aria-hidden',String(!back)));
- document.querySelectorAll('[data-study-view]').forEach(control=>control.setAttribute('aria-current',String(control===link)));
- document.querySelectorAll('[data-study-inspect]').forEach(control=>control.href=link.href);
-}));
 
 initializeInteractions();
 let motionModule;

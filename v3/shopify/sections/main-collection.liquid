@@ -1,13 +1,62 @@
-<section class="section-shell"><nav class="seo-breadcrumb" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">{{ collection.title | escape }}</span></nav><h1>{{ collection.title | escape }}</h1>{% if collection.description != blank %}<div class="rte">{{ collection.description }}</div>{% endif %}{% paginate collection.products by 12 %}<ul class="product-grid">{% for card_product in collection.products %}<li><a href="{{ card_product.url }}">{% if card_product.featured_image %}{{ card_product.featured_image | image_url: width: 720 | image_tag: loading: 'lazy', widths: '360, 540, 720', sizes: '(min-width: 900px) 30vw, 45vw', alt: card_product.title }}{% else %}<div class="product-card-empty">{{ card_product.title | escape }}</div>{% endif %}<h2>{{ card_product.title | escape }}</h2>
-<p>
-  {% if card_product.price_varies %}
-    {{ 'products.product.from_price' | t }} {% render 'price', amount: card_product.price_min %}
-  {% elsif card_product.compare_at_price_varies %}
-    {% render 'price', amount: card_product.price %}
-  {% else %}
-    {% assign card_variant = card_product.selected_or_first_available_variant %}
-    {% render 'display-price', amount: card_variant.price, regular_amount: card_variant.compare_at_price %}
-  {% endif %}
-  {% unless card_product.available %} · Sold Out{% endunless %}
-</p></a></li>{% else %}<li>No products to display.</li>{% endfor %}</ul>{{ paginate | default_pagination }}{% endpaginate %}</section>
+{% assign card_sizes = '(min-width: 900px) 30vw, (min-width: 361px) 45vw, 90vw' %}
+{% if collection.products_count == 1 %}
+  {% assign card_sizes = '(min-width: 768px) min(32vw, 440px), min(58vw, 240px)' %}
+{% endif %}
+<section class="collection-sheet{% if collection.products_count == 1 %} collection-single{% endif %}">
+  <nav class="seo-breadcrumb collection-path" aria-label="{{ 'collection.breadcrumb' | t }}">
+    <a href="{{ routes.root_url }}">{{ 'collection.home' | t }}</a>
+    <span aria-hidden="true">/</span>
+    <h1 aria-current="page">{{ collection.title | escape }}</h1>
+  </nav>
+  {% if collection.description != blank %}<div class="rte">{{ collection.description }}</div>{% endif %}
+  {% paginate collection.products by 12 %}
+    <ul class="product-grid" role="list">
+      {% for card_product in collection.products %}
+        <li>
+          <a class="collection-link" href="{{ card_product.url }}">
+            <div class="collection-media">
+              {% if card_product.featured_image %}
+                {% assign card_alt = card_product.featured_image.alt | default: card_product.title %}
+                {% assign card_loading = 'lazy' %}
+                {% assign card_priority = 'auto' %}
+                {% if forloop.index <= 3 %}{% assign card_loading = 'eager' %}{% endif %}
+                {% if forloop.first %}{% assign card_priority = 'high' %}{% endif %}
+                {{ card_product.featured_image | image_url: width: 960 | image_tag:
+                  loading: card_loading, fetchpriority: card_priority, widths: '240, 320, 440, 560, 720, 960',
+                  sizes: card_sizes, alt: card_alt
+                }}
+              {% else %}
+                <img src="{{ 'trayn-logo-256.webp' | asset_url }}" class="collection-fallback" width="256" height="152" alt="">
+              {% endif %}
+            </div>
+            <div class="collection-copy">
+              {% if collection.products_count == 1 and card_product.handle == 'trayn-whey-rich-chocolate' %}
+                <p class="collection-spec">{{ 'collection.pack' | t }} <span aria-hidden="true">/</span> {{ 'collection.servings' | t }}</p>
+              {% endif %}
+              <h2>{{ card_product.title | escape }}</h2>
+              {% if collection.products_count == 1 and card_product.handle == 'trayn-whey-rich-chocolate' and collection.description == blank %}
+                <p class="collection-summary">{{ 'collection.serving_summary' | t }}</p>
+              {% endif %}
+              <p class="collection-price">
+                {% if card_product.price_varies %}
+                  {{ 'products.product.from_price' | t }} {% render 'price', amount: card_product.price_min %}
+                {% elsif card_product.compare_at_price_varies %}
+                  {% render 'price', amount: card_product.price %}
+                {% else %}
+                  {% assign card_variant = card_product.selected_or_first_available_variant %}
+                  {% render 'display-price', amount: card_variant.price, regular_amount: card_variant.compare_at_price %}
+                {% endif %}
+                {% unless card_product.available %}<span class="collection-sold-out">{{ 'products.product.sold_out' | t }}</span>{% endunless %}
+              </p>
+              <span class="collection-action">{{ 'collection.details' | t }} <span aria-hidden="true">↗</span></span>
+            </div>
+          </a>
+        </li>
+      {% else %}
+        <li class="collection-empty">{{ 'collection.empty' | t }}</li>
+      {% endfor %}
+    </ul>
+    {{ paginate | default_pagination }}
+  {% endpaginate %}
+</section>
 {% schema %}{"name":"Collection","settings":[]}{% endschema %}

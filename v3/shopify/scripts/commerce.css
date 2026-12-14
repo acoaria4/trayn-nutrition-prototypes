@@ -1,6 +1,9 @@
 /* Commerce extends the V3 tokens; product and cart information stays stationary. */
 .hero-stream>img{display:block;width:100%;height:100%;max-width:none;object-fit:cover}
 .has-hero-motion .hero-stream{will-change:transform}
+/* Keep the glint composited when its opacity reaches zero. Repainting its
+   gradient on the way back into the pinned hero can stall the scroll. */
+.has-hero-motion .hero-light { will-change: transform, opacity; }
 .hero-product .pouch-front{clip-path:none}
 .buy-button:not(:disabled){color:var(--black)}
 .header-actions{display:flex;align-items:center;gap:24px}.cart-link{display:flex;align-items:center;gap:9px;min-height:44px;font-size:13px}.cart-link>span{color:var(--red-accent);font-weight:800}.study-header nav{gap:clamp(18px,2.2vw,38px)}.study-header .site-menu nav{gap:0}
@@ -23,7 +26,8 @@
 .mindset-depth{position:absolute;bottom:100%;left:0;right:0;height:160px;overflow:clip;pointer-events:none}
 .mindset-brand{position:absolute;bottom:12px;right:0;width:clamp(160px,15vw,240px);aspect-ratio:740/440;background:var(--red-accent);-webkit-mask:url("trayn-logo-256.webp") center/contain no-repeat;mask:url("trayn-logo-256.webp") center/contain no-repeat;opacity:0;visibility:hidden}
 @media(min-width:900px){
- .mindset-poster h2{display:flex;align-items:baseline;justify-content:center;gap:.12em;font-size:clamp(135px,min(21.6vw,calc((100svh - var(--header-height) - 100px) * .81)),324px);line-height:.85}
+ .mindset-poster h2{display:flex;align-items:baseline;justify-content:center;gap:.12em;font-size:clamp(135px,min(21.6vw,calc((100svh - var(--header-height) - 240px) * .9)),324px);line-height:.85}
+ .mindset-brand{max-height:clamp(36px,28svh - 120px,140px);mask-position:right center}
  .mindset-built{margin-left:0}
 }
 @media(max-width:899px){
@@ -39,11 +43,12 @@ html.lenis,html.lenis body{height:auto}
 .lenis.lenis-stopped{overflow:clip}
 
 .purchase-section--flavour{position:relative;isolation:isolate;overflow:clip;border:0;background:var(--black);grid-template-columns:1.1fr .9fr;gap:6%;align-items:center;padding-block:clamp(64px,6vw,104px)}
-.purchase-section--flavour .purchase-gallery{position:absolute;inset:0;z-index:-1;display:block;pointer-events:none}
+.purchase-section--flavour .purchase-gallery{display:block;pointer-events:none}
+.purchase-section--flavour:not(.purchase-section--pack) .purchase-gallery{position:absolute;inset:0;z-index:-1}
 .purchase-section--flavour .purchase-art{height:100%;width:100%;background:transparent;overflow:clip}
 .purchase-section--flavour .purchase-art-stage{height:100%;width:100%;aspect-ratio:auto}
 .purchase-section--flavour .purchase-art .purchase-flavour-image{height:100%;width:84%;max-height:none;object-fit:cover;object-position:left center}
-.purchase-section--flavour .purchase-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--black),transparent 19%,transparent 76%,var(--black)),linear-gradient(90deg,var(--black),transparent 9%,transparent 43%,var(--black) 64%)}
+.purchase-section--flavour:not(.purchase-section--pack) .purchase-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--black),transparent 19%,transparent 76%,var(--black)),linear-gradient(90deg,var(--black),transparent 9%,transparent 43%,var(--black) 64%)}
 .purchase-section--flavour .purchase-copy{position:relative;grid-column:2;max-width:580px;width:100%;z-index:1}
 .purchase-section--flavour .purchase-copy>.eyebrow{color:var(--silver);font-size:10px;letter-spacing:.13em;margin:0 0 18px;display:flex;align-items:center;gap:12px}
 .purchase-section--flavour .purchase-copy>.eyebrow::before{content:"";width:22px;height:2px;background:var(--red-accent);flex:none}
@@ -55,13 +60,13 @@ html.lenis,html.lenis body{height:auto}
 .purchase-section--flavour .purchase-status{min-height:1.5em;line-height:1.5;margin:8px 0}
 .purchase-section--flavour .purchase-tax{font-size:12px;max-width:38ch;margin-block:10px}
 .purchase-section--flavour .purchase-copy .study-link{margin-top:16px;font-size:13px}
-@media(max-width:1100px) and (min-width:900px){.purchase-section--flavour{grid-template-columns:1fr 1fr;gap:5%}.purchase-section--flavour .purchase-art::after{background:linear-gradient(180deg,var(--black),transparent 19%,transparent 76%,var(--black)),linear-gradient(90deg,var(--black),transparent 8%,transparent 36%,var(--black) 58%)}}
+@media(max-width:1100px) and (min-width:900px){.purchase-section--flavour{grid-template-columns:1fr 1fr;gap:5%}.purchase-section--flavour:not(.purchase-section--pack) .purchase-art::after{background:linear-gradient(180deg,var(--black),transparent 19%,transparent 76%,var(--black)),linear-gradient(90deg,var(--black),transparent 8%,transparent 36%,var(--black) 58%)}}
 @media(min-width:900px) and (max-height:760px){.purchase-section--flavour{padding-block:40px}}
 @media(max-width:899px){
  .purchase-section--flavour{display:flex;flex-direction:column;align-items:stretch;gap:0;padding-top:32px;padding-bottom:56px}
- .purchase-section--flavour .purchase-gallery{position:relative;inset:auto;z-index:0;flex:none;order:0;width:calc(100% + var(--gutter)*2);height:clamp(190px,min(62vw,34svh),280px);margin-inline:calc(var(--gutter)*-1)}
+ .purchase-section--flavour:not(.purchase-section--pack) .purchase-gallery{position:relative;inset:auto;z-index:0;flex:none;order:0;width:calc(100% + var(--gutter)*2);height:clamp(190px,min(62vw,34svh),280px);margin-inline:calc(var(--gutter)*-1)}
  .purchase-section--flavour .purchase-art .purchase-flavour-image{width:145%;max-width:none;height:100%;object-fit:cover;object-position:left center}
- .purchase-section--flavour .purchase-art::after{background:linear-gradient(180deg,var(--black),transparent 14%,transparent 66%,var(--black)),linear-gradient(90deg,var(--black),transparent 8%,transparent 85%,var(--black))}
+ .purchase-section--flavour:not(.purchase-section--pack) .purchase-art::after{background:linear-gradient(180deg,var(--black),transparent 14%,transparent 66%,var(--black)),linear-gradient(90deg,var(--black),transparent 8%,transparent 85%,var(--black))}
  .purchase-section--flavour .purchase-copy{display:contents}
  .purchase-section--flavour .purchase-copy>.study-link{align-self:flex-start}
  .purchase-section--flavour .purchase-copy>*{order:1}
@@ -70,6 +75,79 @@ html.lenis,html.lenis body{height:auto}
  .purchase-section--flavour .purchase-copy h2{font-size:clamp(48px,12vw,74px);margin-bottom:0}
  .purchase-section--flavour .purchase-copy h1{font-size:clamp(48px,12vw,78px)}
  .purchase-section--flavour .purchase-price{font-size:24px;margin-bottom:20px}
+}
+
+/* The flavour reveal ends on the left. Set the upright retail pack on the
+   opposite side of the purchase controls and let only its stage drift. */
+.purchase-section--pack {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  column-gap: 5%;
+}
+.purchase-section--pack .purchase-copy {
+  grid-area: 1 / 1;
+  justify-self: center;
+}
+.purchase-section--pack .purchase-gallery {
+  grid-area: 1 / 2;
+  height: clamp(368px, min(44vw, 68svh), 680px);
+}
+.purchase-section--pack .purchase-art {
+  background: radial-gradient(ellipse closest-side, #352727, var(--black));
+}
+.purchase-section--pack .purchase-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("hero-slipstream.svg") 80% center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, black 28% 72%, transparent),
+              linear-gradient(0deg, transparent, black 16% 84%, transparent);
+  mask-composite: intersect;
+}
+.purchase-section--pack .purchase-art-stage { display: grid; grid-template: 100% / 100%; place-items: center; }
+.purchase-section--pack .purchase-pack-image {
+  height: 96%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+@media (max-width: 899px) {
+  /* The price follows the title. All order controls get the full row. */
+  .purchase-section--pack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 35%;
+    grid-template-rows: 1fr auto 1fr;
+    column-gap: 3%;
+    align-items: center;
+  }
+  .purchase-section--pack .purchase-gallery {
+    grid-area: 1 / 2 / 4;
+    height: clamp(130px, 41vw, 280px);
+  }
+  .purchase-section--pack .purchase-copy > * { grid-column: 1 / -1; min-width: 0; }
+  .purchase-section--pack .purchase-copy > .eyebrow {
+    grid-area: 1 / 1;
+    align-self: end;
+    margin-bottom: 12px;
+    gap: 7px;
+  }
+  .purchase-section--pack .purchase-copy > .eyebrow::before { width: 14px; }
+  .purchase-section--pack .purchase-copy h2 {
+    grid-area: 2 / 1;
+    font-size: min(11vw, 74px);
+    line-height: .95;
+  }
+  .purchase-section--pack .purchase-price {
+    grid-area: 3 / 1;
+    align-self: start;
+    margin: 12px 0 0;
+    font-size: clamp(18px, 5.5vw, 24px);
+  }
+  .purchase-section--pack .purchase-serving { margin-top: 12px; text-wrap: balance; }
+  .purchase-section--pack :is(.study-link, .purchase-policy) { justify-self: start; }
+}
+@media (max-width: 374px) {
+  .purchase-section--pack .purchase-copy > .eyebrow { letter-spacing: .025em; }
+  .purchase-section--pack .purchase-copy > .eyebrow::before { display: none; }
 }
 
 .header-brand-mark{display:block}

@@ -15,7 +15,34 @@
     "cart": "Cart",
     "brand_name": "TRAYN Nutrition"
   },
+  "sharing": {
+    "home_image": "TRAYN Belgian Chocolate whey protein, 500 g. Fuel your potential.",
+    "privacy": "Learn how TRAYN Nutrition collects, uses and shares personal information when you browse the store or place an order.",
+    "refund": "Find out how to contact TRAYN Nutrition about an order issue, which order details to include and when a refund may apply.",
+    "shipping": "Check shipping costs, delivery information and what to expect after placing an order with TRAYN Nutrition.",
+    "terms": "Read the terms for using the TRAYN Nutrition store, placing orders and purchasing products online.",
+    "contact": "Find the TRAYN Nutrition customer support email and business address for questions about products and orders."
+  },
+  "collection": {
+    "home": "Home",
+    "breadcrumb": "Breadcrumb",
+    "shop_all": "Shop all",
+    "serving_summary": "Each serving (about 33 g) provides 23 g of protein on a dry basis and 0 g of added sugar.",
+    "details": "View product",
+    "empty": "No products to display.",
+    "pack": "500 g",
+    "servings": "15 servings"
+  },
   "products": {
+    "gallery": {
+      "title": "Product images",
+      "full": "Open full image",
+      "front": "Front",
+      "back": "Back",
+      "label": "Label",
+      "view": "View",
+      "unavailable": "This image could not be loaded. Try another view."
+    },
     "product": {
       "add_to_cart": "Add to Cart",
       "regular_price": "Regular price",
@@ -30,9 +57,14 @@
     "flavour_image": {
       "alt": "Dark chocolate folds sweeping around two fractured chocolate pieces against black",
       "caption": "Belgian Chocolate / Flavour",
-      "kicker": "TRAYN / PREMIUM WHEY",
-      "title_first": "BELGIAN",
-      "title_second": "CHOCOLATE."
+      "kicker": "Belgian Chocolate / 500 g",
+      "title": "TRAYN Whey",
+      "protein": "23 g protein (dry basis)",
+      "hero_serving": "per serving of about 33 g.",
+      "cocoa": "Whey concentrate with alkalized cocoa powder.",
+      "blend": "TRAYN Belgian Chocolate combines whey protein concentrate with alkalized cocoa powder.",
+      "mix": "Mix a scoop with 200\u00a0ml of cold water or milk.",
+      "serving": "per approx. 33 g serving."
     }
   },
   "cart": {

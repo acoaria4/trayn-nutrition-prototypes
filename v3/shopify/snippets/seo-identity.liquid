@@ -1,5 +1,6 @@
 {% doc %}
-  Identifies the real brand and website. Does not infer addresses or certifications.
+  Links the store identity to its canonical shopping and support pages.
+  @param {string} [seo_canonical] - Canonical URL selected by the theme.
 {% enddoc %}
 {%- assign brand_name = 'general.brand_name' | t -%}
 {%- capture json_lt_escape -%}{% raw %}\u003c{% endraw %}{%- endcapture -%}
@@ -7,6 +8,55 @@
 {%- capture logo_url -%}{%- render 'absolute-url', url: logo_path -%}{%- endcapture -%}
 {%- assign organization_id = shop.url | append: '/#organization' -%}
 {%- assign website_id = shop.url | append: '/#website' -%}
+{%- assign page_url = seo_canonical | default: canonical_url -%}
+{%- assign schema_type = '' -%}
+{%- case request.page_type -%}
+  {%- when 'product' -%}
+    {%- assign schema_type = 'ItemPage' -%}
+    {%- assign page_name = product.title -%}
+  {%- when 'collection' -%}
+    {%- assign schema_type = 'CollectionPage' -%}
+    {%- assign page_name = collection.title -%}
+  {%- when 'page' -%}
+    {%- if page.handle == 'contact' -%}
+      {%- assign schema_type = 'ContactPage' -%}
+      {%- assign page_name = page.title -%}
+    {%- endif -%}
+{%- endcase -%}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":{{ organization_id | json | replace: '<', json_lt_escape }},"name":{{ brand_name | json | replace: '<', json_lt_escape }},"url":{{ shop.url | json }},"logo":{{ logo_url | json }}{% if shop.email != blank %},"email":{{ shop.email | json | replace: '<', json_lt_escape }}{% endif %}},{"@type":"WebSite","@id":{{ website_id | json }},"url":{{ shop.url | json }},"name":{{ brand_name | json | replace: '<', json_lt_escape }},"publisher":{"@id":{{ organization_id | json }}}}]}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": {{ organization_id | json | replace: '<', json_lt_escape }},
+      "name": {{ brand_name | json | replace: '<', json_lt_escape }},
+      "url": {{ shop.url | json | replace: '<', json_lt_escape }},
+      "logo": {{ logo_url | json | replace: '<', json_lt_escape }}
+      {% if shop.email != blank %},"email": {{ shop.email | json | replace: '<', json_lt_escape }}{% endif %}
+    },
+    {
+      "@type": "WebSite",
+      "@id": {{ website_id | json | replace: '<', json_lt_escape }},
+      "url": {{ shop.url | json | replace: '<', json_lt_escape }},
+      "name": {{ brand_name | json | replace: '<', json_lt_escape }},
+      "publisher": { "@id": {{ organization_id | json | replace: '<', json_lt_escape }} }
+    }
+    {% if schema_type != blank and page_url != blank %}
+      ,{
+        "@type": {{ schema_type | json }},
+        "@id": {{ page_url | append: '#webpage' | json | replace: '<', json_lt_escape }},
+        "url": {{ page_url | json | replace: '<', json_lt_escape }},
+        "name": {{ page_name | json | replace: '<', json_lt_escape }},
+        "inLanguage": {{ request.locale.iso_code | json }},
+        "isPartOf": { "@id": {{ website_id | json | replace: '<', json_lt_escape }} },
+        {% if schema_type == 'ContactPage' %}
+          "about": { "@id": {{ organization_id | json | replace: '<', json_lt_escape }} }
+        {% else %}
+          "breadcrumb": { "@id": {{ page_url | append: '#breadcrumb' | json | replace: '<', json_lt_escape }} }
+        {% endif %}
+      }
+    {% endif %}
+  ]
+}
 </script>

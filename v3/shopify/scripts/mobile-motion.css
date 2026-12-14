@@ -1,3 +1,57 @@
+/* Reserve the chocolate photograph for the flavour reveal. */
+.hero-cocoa {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 48%;
+  height: 42%;
+  object-fit: cover;
+  object-position: left center;
+  mask-image: linear-gradient(transparent, #000 22%, #000 82%, transparent);
+  pointer-events: none;
+}
+@media (min-width: 900px) {
+  body:not(.has-hero-motion) .hero-cocoa {
+    mask-image: linear-gradient(to right, transparent, #000 15%),
+                linear-gradient(transparent, #000 22%, #000 82%, transparent);
+    mask-composite: intersect;
+  }
+}
+.hero-bottom {
+  isolation: isolate;
+  color: var(--white);
+}
+.hero-bottom::before {
+  content: "";
+  position: absolute;
+  inset: -36px calc(-1 * var(--gutter)) -32px;
+  background: linear-gradient(transparent, #090909ba 48%, #090909db);
+  pointer-events: none;
+  z-index: -1;
+}
+.has-hero-motion .hero-cocoa {
+  inset: 0 auto 0 0;
+  width: 74%;
+  height: 100%;
+  opacity: 0;
+  mask-image: linear-gradient(to right, #000 30%, transparent 76%);
+}
+.hero-serving { display: none; }
+.hero-flavour .hero-recipe { max-width: 31ch; margin: 0 0 30px; text-wrap: balance; }
+.hero-recipe > span { display: block; margin-top: 12px; color: var(--silver); }
+@media (max-width: 899px) {
+  .hero-intro { display: none; }
+  .hero-serving {
+    display: block;
+    margin: clamp(10px, 1.6svh, 18px) 0 0;
+    font-size: clamp(13px, 1.8svh, 16px);
+    color: var(--silver);
+    line-height: 1.35;
+  }
+  .hero-serving strong { display: block; color: var(--white); }
+  .hero-cocoa { width: 100%; height: 29%; opacity: .25; }
+}
+
 /* The reading layout is the default for reduced motion and browsers without view timelines. */
 .native-storefront .hero-scene {
   display: flex;
@@ -21,17 +75,21 @@
 }
 
 @keyframes trayn-phone-pack {
-  0%   { transform: translate(-50%, -50%) rotate(7deg); }
+  0%, 10% { transform: translate(-50%, -50%) rotate(7deg); }
   40%  { transform: translate(-57%, -80%) rotate(0deg) scale(1.18); }
-  88%, 100% { transform: translate(-69%, -45%) rotate(-6deg) scale(.88); }
+  88%, 100% { transform: translate(-36%, -48%) rotate(-6deg) scale(.83); }
+}
+@keyframes trayn-phone-cocoa {
+  0%, 36% { opacity: 0; transform: translateX(-10%) scale(1.1); }
+  78%, 100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes trayn-phone-opening {
-  0%, 8% { opacity: 1; }
-  30%, 100% { opacity: 0; }
+  0%, 5% { opacity: 1; }
+  21%, 100% { opacity: 0; }
 }
 @keyframes trayn-phone-flavour {
-  0%, 46% { opacity: 0; }
-  71%, 100% { opacity: 1; }
+  0%, 56% { opacity: 0; }
+  76%, 100% { opacity: 1; }
 }
 @keyframes trayn-phone-light {
   0%, 49%, 84%, 100% { opacity: 0; }
@@ -72,22 +130,35 @@
     }
     .native-storefront:not(.native-motion-off) :is(.hero-opening, .hero-flavour) {
       position: absolute;
-      inset: calc(var(--hero-content) * .06) var(--gutter) auto;
+      inset: calc(var(--hero-content) * .047) var(--gutter) auto;
       width: auto;
       padding: 0;
       pointer-events: none;
     }
-    .native-storefront:not(.native-motion-off) .hero-opening h1 { font-size: min(18vw, 10.4svh, 112px); }
+    .native-storefront:not(.native-motion-off) .hero-opening h1 { font-size: min(18vw, var(--hero-content) * .098, 112px); }
+    .native-storefront:not(.native-motion-off) .hero-serving { display: block; }
+    .native-storefront:not(.native-motion-off) .hero-serving strong { display: block; }
     .native-storefront:not(.native-motion-off) .hero-flavour h2 { font-size: min(13.5vw, 9svh, 80px); margin-bottom: 12px; }
     .native-storefront:not(.native-motion-off) .hero-flavour .eyebrow { margin-bottom: 16px; }
-    .native-storefront:not(.native-motion-off) .hero-spec { position: static; margin: 10px 0 0; }
-    .native-storefront:not(.native-motion-off) .hero-spec > span:first-child { font-size: clamp(26px, 5svh, 40px); }
-    .native-storefront:not(.native-motion-off) :is(.hero-intro, .hero-spec > span:last-child, .hero-flavour .study-link) { display: none; }
+    .native-storefront:not(.native-motion-off) .hero-flavour .hero-recipe {
+      margin: 0;
+      max-width: 29ch;
+      font-size: clamp(13px, 1.75svh, 16px);
+      line-height: 1.35;
+    }
+    .native-storefront:not(.native-motion-off) :is(.hero-intro, .hero-recipe > span, .hero-flavour .study-link) { display: none; }
+    .native-storefront:not(.native-motion-off) .hero-cocoa {
+      inset: 28% auto auto 0;
+      width: 145%;
+      max-width: none;
+      height: 64%;
+      mask-image: linear-gradient(transparent, #000 23%, #000 78%, transparent);
+    }
     .native-storefront:not(.native-motion-off) .hero-product {
       position: absolute;
       left: 56%;
-      top: calc(var(--hero-content) * .61);
-      height: min(calc(var(--hero-content) * .56), 116vw);
+      top: calc(var(--hero-content) * .62);
+      height: min(calc(var(--hero-content) * .54), 116vw);
       width: auto;
       aspect-ratio: 2 / 3;
     }
@@ -103,11 +174,18 @@
       z-index: 3;
       top: calc(var(--hero-content) - 82px);
       left: var(--gutter);
-      font-size: 13px;
       text-decoration: underline;
       text-underline-offset: .3em;
     }
     .native-storefront:not(.native-motion-off) .hero-scroll > span:last-child { display: none; }
+    .native-storefront:not(.native-motion-off) .hero-scroll::before {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      inset: -24px -44px;
+      background: radial-gradient(ellipse closest-side, #090909dc, #090909a8 65%, transparent);
+      z-index: -1;
+    }
     .native-storefront:not(.native-motion-off) .hero-bottom {
       top: calc(var(--hero-content) - 32px);
       bottom: auto;
@@ -115,7 +193,7 @@
       grid-template-columns: 1fr auto;
     }
     .native-storefront:not(.native-motion-off) .hero-bottom > span:first-child { display: none; }
-    .native-storefront:not(.native-motion-off) :is(.hero-product, .hero-opening, .hero-flavour, .hero-light, .hero-bottom i) {
+    .native-storefront:not(.native-motion-off) :is(.hero-product, .hero-opening, .hero-flavour, .hero-light, .hero-bottom i, .hero-cocoa) {
       animation-duration: auto;
       animation-timing-function: linear;
       animation-fill-mode: both;
@@ -125,7 +203,16 @@
     .native-storefront:not(.native-motion-off) .hero-product { animation-name: trayn-phone-pack; animation-timing-function: ease-in-out; }
     .native-storefront:not(.native-motion-off) .hero-opening { animation-name: trayn-phone-opening; }
     .native-storefront:not(.native-motion-off) .hero-flavour { animation-name: trayn-phone-flavour; }
+    .native-storefront:not(.native-motion-off) .hero-cocoa { animation-name: trayn-phone-cocoa; }
     .native-storefront:not(.native-motion-off) .hero-light { animation-name: trayn-phone-light; }
     .native-storefront:not(.native-motion-off) .hero-bottom i { animation-name: trayn-phone-progress; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 520px) and (max-height: 740px) {
+    .native-storefront:not(.native-motion-off) :is(.hero-opening, .hero-flavour) { top: calc(var(--hero-content) * .03); }
+    .native-storefront:not(.native-motion-off) :is(.hero-opening, .hero-flavour) .eyebrow { margin-bottom: 10px; }
+    .native-storefront:not(.native-motion-off) .hero-serving { margin-top: 8px; }
+    .native-storefront:not(.native-motion-off) .hero-product { height: min(calc(var(--hero-content) * .52), 116vw); }
+    .native-storefront:not(.native-motion-off) .hero-flavour h2 { font-size: min(13.5vw, 8.2svh); margin-bottom: 8px; }
+    .native-storefront:not(.native-motion-off) .hero-cocoa { top: 32%; height: 60%; }
   }
 }
