@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>TRAYN WHEY, Belgian Chocolate</title>
+  <meta name="description" content="TRAYN Belgian Chocolate whey protein concentrate with digestive enzymes. 500&nbsp;g, 15 servings. Know your pack.">
+  <meta name="theme-color" content="#090909">
+  <link rel="icon" href="./assets/favicon.png" type="image/png">
+  <link rel="preload" href="./assets/fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/front.webp" as="image">
+  <link rel="preload" href="./assets/foil.webp" as="image" media="(min-aspect-ratio: 95/100)">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#label">Skip to the label</a>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="ne" viewBox="0 0 16 16"><path d="M3.5 12.5 12 4M4 4h8v8"/></symbol>
+    <symbol id="down" viewBox="0 0 16 16"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5"/></symbol>
+  </svg>
+
+  <div aria-hidden="true">
+    <div class="room" data-room="black"></div>
+    <div class="room" data-room="cocoa"></div>
+    <div class="room" data-room="foil"></div>
+  </div>
+  <img class="heap" src="./assets/cocoa.webp" alt="" aria-hidden="true">
+  <canvas class="film" id="film" aria-hidden="true"></canvas>
+  <canvas class="stage" id="stage" aria-hidden="true"></canvas>
+  <img class="heap fore" src="./assets/cocoa-front.webp" alt="" aria-hidden="true">
+
+  <header class="bar">
+    <a class="logo" href="#top" aria-label="TRAYN Nutrition, back to top"><img src="./assets/logo.webp" width="740" height="440" alt=""></a>
+    <nav aria-label="Page">
+      <a class="shop" href="#buy">Shop <svg class="arrow" aria-hidden="true"><use href="#ne"/></svg></a>
+      <a href="#see-flavour">The Flavour</a>
+      <a href="#label">Inside the Pack</a>
+      <a href="#questions">Questions</a>
+    </nav>
+    <a class="cart" href="https://traynnutrition.com/cart">Cart</a>
+  </header>
+
+  <main>
+    <section class="hero" id="top" aria-label="Fuel your potential">
+      <i data-key="0" style="--at:50%"></i>
+      <p class="eyebrow"><b>01</b> / Premium whey protein</p>
+      <h1><span data-word="fuel">Fuel your</span> <span data-word="potential" class="red">Potential.</span></h1>
+      <img class="still" src="./assets/front.webp" width="855" height="1332" alt="TRAYN WHEY pouch, Belgian Chocolate, 500&nbsp;g">
+      <p class="lead">For those who expect more.</p>
+      <p class="soft">Belgian Chocolate whey protein concentrate with digestive enzymes. 500&nbsp;g pack, 15 servings.</p>
+      <a class="go" href="#buy">Shop Belgian Chocolate <i><svg class="arrow" aria-hidden="true"><use href="#down"/></svg></i></a>
+    </section>
+
+    <section class="take" id="flavour" aria-labelledby="h-flavour">
+      <span class="to" id="see-flavour" style="--at:32svh"></span>
+      <i data-key="1" style="--at:66svh"></i><i data-key="1" style="--at:104svh"></i><i data-key="2" style="--at:179svh"></i>
+      <div class="pin">
+        <div class="copy">
+          <p class="eyebrow"><b>02</b> / The flavour</p>
+          <h2 class="lines" id="h-flavour"><span class="l"><span>Belgian</span></span> <span class="l"><span>Chocolate.</span></span></h2>
+          <p>Whey concentrate with alkalized cocoa powder. Sweetened with sucralose, with no sucrose added.</p>
+          <dl class="facts">
+            <div><dt>Digestive enzymes</dt><dd>50<small>mg</small></dd></div>
+            <div><dt>Added sugar</dt><dd>0<small>g</small></dd></div>
+            <div><dt>Energy</dt><dd>134<small>kcal</small></dd></div>
+          </dl>
+          <p class="fine">Per 33&nbsp;g serving. Approximate values, as printed on the label.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="label" id="label" aria-labelledby="h-label">
+      <p class="eyebrow"><b>03</b> / The product</p>
+      <h2 class="lines" id="h-label"><span class="l"><span>Know your</span></span> <span class="l"><span><em>Pack.</em></span></span></h2>
+      <div class="label-grid">
+        <div class="label-pack">
+          <i data-key="3" class="k5"></i>
+          <img class="still" src="./assets/back.webp" width="916" height="1417" alt="Back of the TRAYN WHEY pouch" loading="lazy">
+        </div>
+        <div class="panel">
+          <p class="intro">Nutrition, ingredients and directions, in full. One serving is 1 heaped scoop, approx. 33&nbsp;g.</p>
+          <button type="button" class="link" id="open-art">Read the original label <svg class="arrow" aria-hidden="true"><use href="#ne"/></svg></button>
+
+          <div class="tables" data-per="s">
+            <fieldset class="per">
+              <legend>Show values per</legend>
+              <label><input type="radio" name="per" value="s" checked><span>33&nbsp;g serving</span></label>
+              <label><input type="radio" name="per" value="h"><span>100 g</span></label>
+            </fieldset>
+            <h3 id="t-nut">Nutrition</h3>
+            <table aria-labelledby="t-nut">
+              <thead><tr><th scope="col">Nutrient</th><th scope="col" class="s">Per serving</th><th scope="col" class="h">Per 100 g</th></tr></thead>
+              <tbody>
+            <tr><th scope="row">Energy</th><td class="s">134.00 kcal</td><td class="h">402 kcal</td></tr>
+            <tr><th scope="row">Protein (dry basis)</th><td class="s">23.00 g</td><td class="h">69 g</td></tr>
+            <tr><th scope="row">Carbohydrate</th><td class="s">6.00 g</td><td class="h">18 g</td></tr>
+            <tr class=sub><th scope="row">Added sugar</th><td class="s">0.00 g</td><td class="h">0.00 g</td></tr>
+            <tr><th scope="row">Total fat</th><td class="s">2.00 g</td><td class="h">6.00 g</td></tr>
+            <tr class=sub><th scope="row">Saturated fatty acid</th><td class="s">1.24 g</td><td class="h">3.72 g</td></tr>
+            <tr class=sub><th scope="row">Monounsaturated fatty acid</th><td class="s">0.60 g</td><td class="h">1.80 g</td></tr>
+            <tr class=sub><th scope="row">Polyunsaturated fatty acid</th><td class="s">0.16 g</td><td class="h">0.48 g</td></tr>
+            <tr class=sub><th scope="row">Trans fatty acid</th><td class="s">0.00 g</td><td class="h">0.00 g</td></tr>
+            <tr><th scope="row">Digestive enzymes</th><td class="s">50 mg</td><td class="h">150 mg</td></tr>
+            <tr><th scope="row">Sodium</th><td class="s">33 mg</td><td class="h">100 mg</td></tr>
+              </tbody>
+            </table>
+            <details class="more"><summary id="t-ami">Full amino acid profile</summary>
+            <table class="amino" aria-labelledby="t-ami">
+              <thead><tr><th scope="col">Amino acid</th><th scope="col" class="s">Per serving</th><th scope="col" class="h">Per 100 g</th></tr></thead>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Essential</th></tr>
+            <tr style="--v:0.594"><th scope="row">Leucine</th><td class="s">2.79 g</td><td class="h">8.38 g</td></tr>
+            <tr style="--v:0.346"><th scope="row">Isoleucine</th><td class="s">1.63 g</td><td class="h">4.88 g</td></tr>
+            <tr style="--v:0.330"><th scope="row">Valine</th><td class="s">1.55 g</td><td class="h">4.65 g</td></tr>
+            <tr style="--v:0.517"><th scope="row">Lysine</th><td class="s">2.43 g</td><td class="h">7.29 g</td></tr>
+            <tr style="--v:0.127"><th scope="row">Methionine</th><td class="s">0.60 g</td><td class="h">1.79 g</td></tr>
+            <tr style="--v:0.180"><th scope="row">Phenylalanine</th><td class="s">0.85 g</td><td class="h">2.54 g</td></tr>
+            <tr style="--v:0.416"><th scope="row">Threonine</th><td class="s">1.96 g</td><td class="h">5.87 g</td></tr>
+            <tr style="--v:0.111"><th scope="row">Tryptophan</th><td class="s">0.52 g</td><td class="h">1.57 g</td></tr>
+            <tr style="--v:0.102"><th scope="row">Histidine</th><td class="s">0.48 g</td><td class="h">1.44 g</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Semi-essential</th></tr>
+            <tr style="--v:0.123"><th scope="row">Cystine</th><td class="s">0.58 g</td><td class="h">1.74 g</td></tr>
+            <tr style="--v:0.149"><th scope="row">Arginine</th><td class="s">0.70 g</td><td class="h">2.10 g</td></tr>
+            <tr style="--v:0.338"><th scope="row">Proline</th><td class="s">1.59 g</td><td class="h">4.77 g</td></tr>
+            <tr style="--v:0.166"><th scope="row">Tyrosine</th><td class="s">0.78 g</td><td class="h">2.34 g</td></tr>
+            <tr style="--v:0.104"><th scope="row">Glycine</th><td class="s">0.49 g</td><td class="h">1.46 g</td></tr>
+            <tr style="--v:1.000"><th scope="row">Glutamic acid</th><td class="s">4.70 g</td><td class="h">14.10 g</td></tr>
+          </tbody>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Non-essential</th></tr>
+            <tr style="--v:0.282"><th scope="row">Alanine</th><td class="s">1.33 g</td><td class="h">3.98 g</td></tr>
+            <tr style="--v:0.615"><th scope="row">Aspartic acid</th><td class="s">2.89 g</td><td class="h">8.67 g</td></tr>
+          </tbody>
+            </table></details>
+            <p class="fine">Values are approximate, as printed on the label.</p>
+          </div>
+
+          <h3>Ingredients</h3>
+          <p>Whey protein concentrate, cocoa powder (alkalized), stabilizer (INS 415), sweetener (INS 955), edible salt, flavour (chocolate).</p>
+          <p><strong>Contains milk.</strong> Contains added flavours (natural and nature identical artificial flavouring substances). No sugar (sucrose) added in the product. Contains artificial sweetener (sucralose), for calorie conscious.</p>
+
+          <h3>How to use</h3>
+          <p>Mix 1 scoop (approx. 33&nbsp;g) with 200&nbsp;ml cold water or milk in a glass or shaker cup. Stir or shake until well mixed. Take 30 minutes before your workout and immediately after.</p>
+          <p>Recommended usage is two servings daily. Do not exceed the stated recommended daily usage.</p>
+
+          <details class="more"><summary>Storage and warnings</summary>
+          <p>Store in a cool, dry place, protected from direct sunlight and out of reach of children. Best before 18 months from the date of manufacture.</p>
+          <p>Not recommended for children. Not for medicinal use. A health supplement is not to be used as a substitute for a varied diet. This product is not intended to diagnose, treat, cure or prevent any disease. Pregnant or lactating women, or people with known medical conditions or taking medications, should consult a medical practitioner before consuming the product.</p></details>
+        </div>
+      </div>
+      <i data-key="4" style="--at:calc(100% - 60svh)"></i>
+    </section>
+
+    <section class="buy" id="buy" aria-labelledby="h-buy">
+      <i data-key="5" style="--at:50svh"></i>
+      <img class="still" src="./assets/front.webp" width="855" height="1332" alt="TRAYN WHEY pouch, Belgian Chocolate, 500&nbsp;g" loading="lazy">
+      <div class="copy">
+        <p class="eyebrow">TRAYN WHEY / Belgian Chocolate</p>
+        <h2 id="h-buy" class="lines"><span class="l"><span>Get</span></span> <span class="l"><span class="red">Built.</span></span></h2>
+        <p class="price"><s aria-label="Regular price ₹2,999">₹2,999</s> <strong aria-label="Sale price ₹2,499">₹2,499</strong></p>
+        <p class="soft">Premium Belgian Chocolate whey protein concentrate with digestive enzymes. 500&nbsp;g pack, 15 servings.</p>
+        <a class="buy-now" href="https://traynnutrition.com/products/trayn-whey-rich-chocolate">Shop Belgian Chocolate <svg class="arrow" aria-hidden="true"><use href="#ne"/></svg></a>
+        <p class="fine">Opens the product page on traynnutrition.com.</p>
+      </div>
+    </section>
+
+    <section class="questions" id="questions" aria-labelledby="h-q">
+      <div>
+        <p class="eyebrow"><b>04</b> / Questions</p>
+        <h2 class="lines" id="h-q"><span class="l"><span>Good</span></span> <span class="l"><span>Questions.</span></span></h2>
+      </div>
+      <div>
+        <details><summary>How much protein is in one scoop?</summary><p>One heaped scoop is about 33&nbsp;g. It provides 23&nbsp;g of protein on a dry basis. Each 500&nbsp;g pouch contains 15 servings.</p></details>
+        <details><summary>How do I order?</summary><p><a href="https://traynnutrition.com/products/trayn-whey-rich-chocolate">Shop Belgian Chocolate</a>, choose a quantity and add it to your cart. You can review delivery and payment options at checkout.</p></details>
+        <details><summary>Where can I read the full label?</summary><p>All of it is under <a href="#label">Know your pack</a>: nutrition, amino acids, ingredients, directions and warnings.</p></details>
+        <details><summary>Does Belgian Chocolate whey contain milk?</summary><p>Yes. It contains milk. Check the full ingredient list before you buy.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <div class="buybar" inert>
+    <p><strong>TRAYN WHEY</strong><span><s aria-label="Regular price ₹2,999">₹2,999</s> <b>₹2,499</b></span></p>
+    <a href="https://traynnutrition.com/products/trayn-whey-rich-chocolate">Shop <svg class="arrow" aria-hidden="true"><use href="#ne"/></svg></a>
+  </div>
+
+  <footer>
+    <div><img src="./assets/logo.webp" width="740" height="440" alt="TRAYN Nutrition" loading="lazy"><p>Raise your standard.</p></div>
+    <p>Marketed by TRAYN Nutrition, 78/Flat No. D11/N, VGN Fairmont, Parthasarathy Koil Street, Thiru.v.ka. Industrial Estate, Guindy, Chennai 600 032<br>FSSAI Lic. No. 12426999000470</p>
+    <p>Customer care<br><a href="tel:+919345959409">+91 9345 959 409</a><br><a href="mailto:traynnutrition@gmail.com">traynnutrition@gmail.com</a></p>
+    <ul>
+      <li><a href="https://traynnutrition.com/policies/shipping-policy">Shipping policy</a></li>
+      <li><a href="https://traynnutrition.com/policies/refund-policy">Refund policy</a></li>
+      <li><a href="https://traynnutrition.com/policies/privacy-policy">Privacy policy</a></li>
+      <li><a href="https://traynnutrition.com/policies/terms-of-service">Terms of service</a></li>
+    </ul>
+  </footer>
+
+  <dialog id="art" aria-label="Printed label">
+    <form method="dialog"><button>Close label</button></form>
+    <div class="art-scroll" tabindex="0" data-lenis-prevent><img id="art-img" data-src="./assets/label.webp" width="2711" height="3600" alt="Printed back label of TRAYN WHEY. All of its text is on this page."></div>
+  </dialog>
+</body>
+</html>

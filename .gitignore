@@ -8,6 +8,9 @@ output/
 test-results/
 playwright-report/
 coverage/
+# Local audit runs and superseded V10 drafts
+/.jury/
+/v10-claude/_to_delete/
 *.log
 .env
 .env.*
