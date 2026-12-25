@@ -12,5 +12,5 @@ export function createLabel(root) {
   });
   root.querySelectorAll('[name=per]').forEach((i) => i.addEventListener('change', () => { box.dataset.per = i.value; }));
   pick(tabs[0]);
-  return { open(id) { const t = tabs.find((x) => x.getAttribute('aria-controls') === id); if (t) pick(t); return !!t; } };
+  return { step(d) { const i = tabs.findIndex((x) => x.getAttribute('aria-selected') === 'true'); pick(tabs[(i + d + tabs.length) % tabs.length]); }, open(id) { const t = tabs.find((x) => x.getAttribute('aria-controls') === id); if (t) pick(t); return !!t; } };
 }

@@ -76,7 +76,7 @@ page = f'''<!doctype html>
     <section class="panel p0" id="top" aria-label="Fuel your potential">
       {head(1, [('Fuel your', 0), ('Potential.', 1)])}
       <img class="still" src="./assets/front.webp" width="855" height="1332" alt="TRAYN WHEY pouch, Belgian Chocolate, 500&nbsp;g">
-      <p class="intro"><strong>Belgian Chocolate whey protein.</strong><br>500&nbsp;g, 15&nbsp;servings. Go inside one scoop.</p>
+      <p class="intro"><strong>Belgian Chocolate whey protein.</strong><br>500&nbsp;g, 15&nbsp;servings. <span class="mouse">Go inside one scoop.</span><span class="finger"><br>Swipe up to go inside, or across to turn the pack.</span></p>
       <a class="down" href="#protein"><span>Scroll to go in</span><i></i></a>
     </section>
 

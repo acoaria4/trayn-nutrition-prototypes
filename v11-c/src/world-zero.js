@@ -90,9 +90,10 @@ export function zeroWorld({ small, pouch }) {
   nought.add(strands);
   const chalk = createDust(small ? 130 : 300, '#a8928a', [8, 6, 8], 0.62); scene.add(chalk);
 
-  let aspect = 1, portrait = false;
+  let aspect = 1, portrait = false, room = 0.5;
   return {
     scene, camera,
+    setRoom(r) { room = r; },
     resize(w, h, dpr) {
       aspect = w / h; portrait = aspect < 0.95; camera.aspect = aspect; camera.updateProjectionMatrix(); back.uniforms.aspect.value = aspect;
       strands.material.uniforms.res.value.set(w * dpr, h * dpr); strands.material.uniforms.width.value = (small ? 1.5 : 1.05) * dpr; chalk.material.uniforms.px.value = dpr;
@@ -101,14 +102,14 @@ export function zeroWorld({ small, pouch }) {
     update({ time, local, pointer }) {
       const come = ss(0.1, 1.0, local), go = ss(1.0, 2.0, local), dist = portrait ? 9.4 : 8.6;
       heat.value = clamp01(ss(0.35, 1, local) * 0.7 + go * 0.3); rig.value.set(pointer.x * 0.3, pointer.y * 0.2);
-      const vh = 2 * dist * Math.tan((camera.fov * Math.PI) / 360), vw = vh * aspect, k = portrait ? Math.min(1, vw * 0.40 / 1.5) * 0.98 : 1.0;
-      const x = portrait ? 0 : vw * 0.20, y = portrait ? vh * 0.19 : 0, drift = Math.sin(time * 0.6) * 0.02;
+      const vh = 2 * dist * Math.tan((camera.fov * Math.PI) / 360), vw = vh * aspect, k = portrait ? Math.min(vw * 0.44 / 1.62, (room - 0.02) * vh / 3.96) : 1.0;
+      const x = portrait ? 0 : vw * 0.20, y = portrait ? vh * (0.5 - (room + 0.02) / 2) : 0, drift = Math.sin(time * 0.6) * 0.02;
       // It swings round from its edge, as a coin does, and the pack turns to meet the reader.
       nought.position.set(x, y + drift, 0); nought.scale.setScalar(k); nought.rotation.order = 'YXZ';
       nought.rotation.set(Math.PI / 2 - 0.04 - pointer.y * 0.05, mix(-1.45, -0.46, come) + go * 0.55 + pointer.x * 0.12, 0);
       if (pouch.group.parent !== pack) pack.add(pouch.group);
       pack.position.set(x, y - 0.02 + drift * 1.8, 0.05); pack.scale.setScalar(k * 1.06);
-      pack.rotation.set(-pointer.y * 0.06, mix(1.1, 0.10, come) - go * 0.35 + pointer.x * 0.16, -0.05);
+      pack.rotation.set(-pointer.y * 0.06, mix(1.1, 0.10, come) - go * 0.35 + pointer.x * 0.16 + pointer.spin, -0.05);
       pouch.shared.rig.value.set(pointer.x * 0.35 + Math.sin(time * 0.3) * 0.08, pointer.y * 0.2);
       centre.copy(nought.position);
       strands.material.uniforms.spin.value = time * 0.16 + local * 1.4; strands.material.uniforms.time.value = time;

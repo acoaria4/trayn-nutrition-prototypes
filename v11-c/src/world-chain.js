@@ -53,9 +53,10 @@ export function chainWorld({ small }) {
 
   const dust = createDust(small ? 120 : 260, '#ff7a55', [8, 8, 7], 0.95); scene.add(dust);
 
-  let aspect = 1, portrait = false;
+  let room = 0.4, aspect = 1, portrait = false;
   return {
     scene, camera,
+    setRoom(r) { room = r; },
     resize(w, h, dpr) {
       aspect = w / h; portrait = aspect < 0.95; camera.aspect = aspect; camera.updateProjectionMatrix();
       back.uniforms.aspect.value = aspect;
@@ -65,10 +66,10 @@ export function chainWorld({ small }) {
     // local: 0 as the cut opens, 1 at rest, about 1.85 as the next cut closes.
     update({ time, local, pointer }) {
       const dist = portrait ? 9.4 : 8.4, viewH = 2 * dist * Math.tan((camera.fov * Math.PI) / 360), viewW = viewH * aspect;
-      const cx = portrait ? 0 : viewW * -0.004, cy = portrait ? viewH * 0.20 : 0;
+      const cx = portrait ? 0 : viewW * -0.004, cy = portrait ? viewH * (0.5 - room * 0.56) : 0;
       rig.position.set(cx, cy + (local < 1 ? (1 - local) * 0.9 : 0), 0);
       rig.scale.set(portrait ? 0.80 : 0.92, portrait ? 0.80 : 1.06, portrait ? 0.80 : 0.92); rig.rotation.z = -0.2 + pointer.x * 0.03;
-      u.spin.value = time * 0.07 + local * 1.25 + pointer.x * 0.25;
+      u.spin.value = time * 0.07 + local * 1.25 + pointer.x * 0.25 + pointer.spin;
       camera.position.set(pointer.x * 0.25, pointer.y * 0.2, dist); camera.lookAt(0, 0, 0);
       strands.material.uniforms.time.value = time;
       dust.material.uniforms.time.value = time; dust.material.uniforms.rise.value = local * 0.9;

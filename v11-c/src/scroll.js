@@ -1,7 +1,8 @@
 // The page never scrolls. Wheel, touch, keys, links and the dial all move one unwrapped number, `pos`:
 // 1 is one stop, N stops make a lap, and it may run on for ever in either direction.
 // A critically damped spring follows the goal, so scrubbing, settling and travelling share one motion.
-export function createScroll({ stops, element, busy = () => false }) {
+// A finger moving across the screen is handed to `turn`, which turns what is in view.
+export function createScroll({ stops, element, busy = () => false, turn = null }) {
   const N = stops, wrap = (v) => ((v % N) + N) % N;
   let pos = 0, goal = 0, vel = 0, stiff = 9, want = 9, idle = 1e9, settled = true, dir = 1, held = false;
   // Wherever the visitor stops, the nearest composed view comes to rest. A clear push goes on to the next one.
@@ -20,14 +21,20 @@ export function createScroll({ stops, element, busy = () => false }) {
   }, { passive: false });
 
   let ty = 0, tx = 0, tt = 0, speed = 0, axis = 0, inner = null;
-  element.addEventListener('touchstart', (e) => { if (e.touches.length > 1) { axis = -1; return; } ty = e.touches[0].clientY; tx = e.touches[0].clientX; tt = e.timeStamp; speed = 0; axis = held || e.target.closest('.dial') ? -1 : 0; inner = e.target; }, { passive: true });
+  element.addEventListener('touchstart', (e) => { if (e.touches.length > 1) { axis = -1; return; } if (axis === 2) turn.end(0); ty = e.touches[0].clientY; tx = e.touches[0].clientX; tt = e.timeStamp; speed = 0; axis = held || e.target.closest('.dial') ? -1 : 0; inner = e.target; }, { passive: true });
   element.addEventListener('touchmove', (e) => {
     if (axis < 0 || busy() || e.touches.length > 1) return; const y = e.touches[0].clientY, dy = ty - y;
-    if (!axis) { if (Math.abs(dy) < 7) return; if (Math.abs(e.touches[0].clientX - tx) > Math.abs(dy) * 1.4 || roomy(inner, dy)) { axis = -1; return; } axis = 1; ty = y; tt = e.timeStamp; return; }
+    const x = e.touches[0].clientX, dx = x - tx;
+    if (axis === 2) { if (e.cancelable) e.preventDefault(); const d = dx / innerWidth, dt = Math.max(1, e.timeStamp - tt); speed = speed * 0.6 + (d / dt) * 0.4; turn.move(d); tx = x; tt = e.timeStamp; return; }
+    if (!axis) {
+      if (Math.abs(dy) < 7 && Math.abs(dx) < 9) return;
+      if (Math.abs(dx) > Math.abs(dy) * 1.3) { axis = turn ? 2 : -1; if (turn) turn.start(inner); tx = x; tt = e.timeStamp; return; }
+      if (roomy(inner, dy)) { axis = -1; return; } axis = 1; ty = y; tt = e.timeStamp; return;
+    }
     if (e.cancelable) e.preventDefault();
     const d = dy / (innerHeight * 0.62), dt = Math.max(1, e.timeStamp - tt); speed = speed * 0.6 + (d / dt) * 0.4; push(d); idle = -1e9; ty = y; tt = e.timeStamp;
   }, { passive: false });
-  const lift = (e) => { if (axis === 1) { if (e.timeStamp - tt < 90) goal += Math.max(-0.7, Math.min(0.7, speed * 210)); settle(); } axis = 0; };
+  const lift = (e) => { if (axis === 2) turn.end(e.timeStamp - tt < 90 ? speed : 0); if (axis === 1) { if (e.timeStamp - tt < 90) goal += Math.max(-0.7, Math.min(0.7, speed * 210)); settle(); } axis = 0; };
   element.addEventListener('touchend', lift); element.addEventListener('touchcancel', lift);
 
   addEventListener('keydown', (e) => {

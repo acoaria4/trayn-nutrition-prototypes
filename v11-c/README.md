@@ -33,6 +33,17 @@ ever in either direction, and comes to rest on a composed stop. `src/dial.js` is
 still, the stops roll through it on an endless drum, and the red arc closes once per lap. Drag it to scrub, press a stop to
 travel there. If a label sheet is ever taller than its space, that sheet scrolls by itself first.
 
+## On a phone
+
+Upright screens (narrower than 95:100) get their own layout; the rules are the last blocks of `style.css`.
+
+- `dial.js` lays the same control along the bottom edge with the stop names: tap a name, or drag to scrub.
+- A swipe up or down moves the story. A swipe across turns the pack all the way round (it swings back to its front), or changes
+  the sheet on the label. `scroll.js` tells the two apart; `turn` in `main.js` does the turning.
+- Each world is given the room its copy leaves above it (`setRoom`, measured in `resize`), so longer copy shrinks the picture.
+- Tilting moves the light only where no permission box is needed: Android, over https. iPhones do not get it.
+- Up to 2 pixels per point, dropping by itself if the phone cannot keep up.
+
 ## The batch certificate
 
 `quality.json` holds GMN's certificate of analysis for batch TBC586 (report GMN/26/586), shown at Quality as a page. For a new

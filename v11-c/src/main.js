@@ -64,17 +64,25 @@ async function start() {
   function resize(force) {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!force && w === W && h === H) return;
-    W = w; H = h; const dpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75) * quality;
+    W = w; H = h; const dpr = Math.min(devicePixelRatio || 1, small ? 2 : 1.75) * quality;
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
     A.setSize(Math.round(w * dpr), Math.round(h * dpr)); B.setSize(A.width, A.height);
     worlds.forEach((o) => o.resize(w, h, dpr)); cut.u.aspect.value = w / h; drawTitle(w, h, dpr);
-    const buyCopy = $('.p5 .eyebrow'), was = buyCopy.style.transform; buyCopy.style.transform = 'none';
-    pack.setRoom((buyCopy.getBoundingClientRect().top - stage.getBoundingClientRect().top) / h); buyCopy.style.transform = was;
+    // On an upright screen each picture takes the room its copy leaves above it. offsetTop ignores the arrival motion.
+    const top = (p) => [...p.children].find((e) => e.offsetHeight && getComputedStyle(e).position !== 'absolute').offsetTop / h;
+    pack.setRoom({ buy: top(panels[5]), contact: top(panels[6]), from: (h1.offsetTop + h1.offsetHeight) / h, to: $('.intro').offsetTop / h });
+    chain.setRoom(top(panels[1])); bar.setRoom(top(panels[2])); zero.setRoom(top(panels[3]));
   }
   addEventListener('resize', () => resize());
 
+  // A finger moving across turns the pack, which swings back to its front when left alone. On the label it changes the sheet.
+  const spin = { at: 0, to: 0, held: false, wait: 0 }, touch = { x: 0 }, tilt = { x: 0, y: 0, g: null, b: 0 }; let sheets = false, swiped = 0;
   // Each panel is centred on its own stop: it arrives over the last quarter of a beat and leaves over the next.
-  const N = panels.length, scroll = createScroll({ stops: N, element: stage, busy: () => !!$('dialog[open]') });
+  const N = panels.length, scroll = createScroll({ stops: N, element: stage, busy: () => !!$('dialog[open]'), turn: {
+    start(el) { sheets = !!el?.closest?.('.p4'); spin.held = !sheets; swiped = 0; },
+    move(d) { swiped += d; if (!sheets) { spin.to += d * 3.6; touch.x = Math.max(-1, Math.min(1, touch.x + d * 2)); } },
+    end(v) { if (sheets) { if (Math.abs(swiped + v * 120) > 0.16) label.step(swiped < 0 ? 1 : -1); } else { spin.to += Math.max(-1.6, Math.min(1.6, v * 420)); spin.held = false; spin.wait = 0.7; } touch.x = 0; sheets = false; },
+  } });
   const dial = createDial($('.dial'), scroll), away = (b, i) => scroll.wrap(b - i + N / 2) - N / 2;
   const view = (d) => { const inn = ss(-0.27, -0.03, d), out = ss(0.16, 0.40, d); return { o: inn * (1 - out), y: (1 - inn) * 46 - out * 70, r: ss(-0.2, -0.03, d) }; };
   function text(b) {
@@ -96,7 +104,13 @@ async function start() {
   addEventListener('hashchange', () => { openSheet(location.hash); follow(location.hash); });
   panels.forEach((p, i) => p.addEventListener('focusin', (e) => { if (Math.abs(away(beat, i)) > 0.2 && e.target.matches(':focus-visible')) scroll.visit(i); }));
 
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0, spin: 0 };
+  // Tilting the phone moves the light, where the browser gives the reading without a permission box.
+  if (small && window.DeviceOrientationEvent && !DeviceOrientationEvent.requestPermission) addEventListener('deviceorientation', (e) => {
+    if (e.gamma === null) return; if (tilt.g === null) { tilt.g = e.gamma; tilt.b = e.beta; }
+    tilt.g += (e.gamma - tilt.g) * 0.01; tilt.b += (e.beta - tilt.b) * 0.01; // however the phone is held becomes level
+    const lim = (v) => Math.max(-0.8, Math.min(0.8, v / 22)); tilt.x = lim(e.gamma - tilt.g); tilt.y = lim(tilt.b - e.beta);
+  });
   stage.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { pointer.tx = (e.clientX / W) * 2 - 1; pointer.ty = 1 - (e.clientY / H) * 2; } });
 
   // Four cuts a lap. From Label round to the opening again is one unbroken shot of the pack.
@@ -124,7 +138,11 @@ async function start() {
     if (document.hidden) return;
     clock += dt; born += dt;
     beat = held !== null ? scroll.wrap(held) : scroll.wrap(scroll.tick(dt));
-    pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-dt * 4)); pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-dt * 4));
+    if (!spin.held && (spin.wait -= dt) < 0) spin.to = Math.round(spin.to / (Math.PI * 2)) * Math.PI * 2;
+    spin.at += (spin.to - spin.at) * (1 - Math.exp(-dt * (spin.held || spin.wait > 0 ? 14 : 3.2)));
+    if (!spin.held && spin.wait < 0 && Math.abs(spin.at - spin.to) < 0.001) spin.at = spin.to = 0;
+    pointer.spin = spin.at;
+    pointer.x += (pointer.tx + touch.x + tilt.x - pointer.x) * (1 - Math.exp(-dt * 4)); pointer.y += (pointer.ty + tilt.y - pointer.y) * (1 - Math.exp(-dt * 4));
     const intro = held !== null ? 1 : 1 - (1 - clamp01(born / 1.7)) ** 3;
     // The solid headline behind the pack moves and fades with the outline in front of it.
     const h = view(away(beat, 0)); pack.title.uniforms.shift.value = (-h.y * 1.6) / H; pack.title.uniforms.fade.value = h.o;
@@ -134,5 +152,7 @@ async function start() {
     if (raw < 200 && born > 2) { slow = raw > 24 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 30 && quality > 0.55 && !query.has('beat')) { quality -= 0.15; slow = 0; resize(true); } }
   }
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); still('graphics context lost'); });
-  root.classList.remove('wait'); requestAnimationFrame((t) => { last = t; frame(t); });
+  // Draw every panel once under a cover: a browser's first drawing of outlined type is slow, and would land mid-swipe.
+  root.classList.add('warm'); for (let i = 0; i < 3; i++) await new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 120); });
+  root.classList.remove('warm', 'wait'); requestAnimationFrame((t) => { last = t; frame(t); });
 }

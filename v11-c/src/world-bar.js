@@ -33,8 +33,8 @@ export function barWorld({ small, markImage }) {
   const LIGHT = /* glsl */`
     uniform vec2 sway,eye; uniform float far,dim;
     float box(vec3 r,vec3 d,vec2 s,float e){
-      d=normalize(d+vec3(sway.x,0.,sway.y)); vec3 U=normalize(cross(vec3(0.,1.,.001),d)), V=cross(d,U); float k=dot(r,d); if(k<=.02) return 0.;
-      vec2 q=abs(vec2(dot(r,U),dot(r,V))/k), m=smoothstep(s+e,s-e,q); return m.x*m.y;
+      d=normalize(d+vec3(sway.x,0.,sway.y)); vec3 U=normalize(cross(vec3(0.,1.,.001),d)), V=cross(d,U); float k0=dot(r,d), k=max(k0,.02);
+      vec2 q=vec2(dot(r,U),dot(r,V))/k; e+=min(length(fwidth(q))*.9,.5); q=abs(q); vec2 m=smoothstep(s+e,s-e,q); return k0<=.02?0.:m.x*m.y;
     }
     // Tempered chocolate: a soft satin bloom from each lamp and a tighter glint inside it.
     vec3 chocolate(vec3 n,vec3 v,vec3 P,float ao,float matt){
@@ -90,9 +90,10 @@ export function barWorld({ small, markImage }) {
 
   const lifts = new Float32Array(N), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), YAW = -0.50;
   const get = (x, z) => (x < 0 || z < 0 || x >= NX || z >= NZ ? 0 : lifts[z * NX + x]);
-  let aspect = 1, portrait = false;
+  let aspect = 1, portrait = false, room = 0.6;
   return {
     scene, camera,
+    setRoom(r) { room = r; },
     resize(w, h) { aspect = w / h; portrait = aspect < 0.95; camera.aspect = aspect; camera.updateProjectionMatrix(); },
     // local: 0 as the cut opens, 1 at rest, 2 as the next cut closes.
     update({ time, local, pointer }) {
@@ -108,7 +109,7 @@ export function barWorld({ small, markImage }) {
       for (let z = 0; z < NZ; z++) for (let x = 0; x < NX; x++) {
         const i = z * NX + x, l = lifts[i], hero = x === FX && z === FZ, t = Math.min(1, l) * 0.30;
         near.setXYZW(i, get(x + 1, z) - l, get(x - 1, z) - l, get(x, z + 1) - l, get(x, z - 1) - l);
-        if (hero) e.set(0.62 * open + pointer.y * -0.10 + Math.sin(time * 0.5) * 0.03, (-YAW * 0.75 + Math.sin(time * 0.37) * 0.09 + pointer.x * 0.25) * open + go * 0.9, -0.10 * open, 'YXZ');
+        if (hero) e.set(0.62 * open + pointer.y * -0.10 + Math.sin(time * 0.5) * 0.03, (-YAW * 0.75 + Math.sin(time * 0.37) * 0.09 + pointer.x * 0.25 + pointer.spin) * open + go * 0.9, -0.10 * open, 'YXZ');
         else e.set((rnd(i, 7) - 0.5) * (0.035 + t * 1.6), (rnd(i, 8) - 0.5) * t, (rnd(i, 9) - 0.5) * (0.035 + t * 1.6), 'XYZ');
         tiles.setMatrixAt(i, m.compose(v.set(x - FX, l, z - FZ), q.setFromEuler(e), one));
       }
@@ -118,10 +119,10 @@ export function barWorld({ small, markImage }) {
         e.set(time * 0.12 * (rnd(i, 16) - 0.5) + i, i * 2.1 + local * 2, time * 0.1 * (rnd(i, 17) - 0.5), 'XYZ'); chips.setMatrixAt(i, m.compose(v.set(Math.cos(a) * r, h, Math.sin(a) * r), q.setFromEuler(e), new THREE.Vector3(s, s, s)));
       }
       chips.instanceMatrix.needsUpdate = true;
-      const dist = portrait ? 9.6 : mix(8.9, 8.2, open), tilt = portrait ? 0.80 : 0.66, vh = 2 * dist * Math.tan((camera.fov * Math.PI) / 360);
+      const dist = portrait ? mix(8.6, 7.7, open) : mix(8.9, 8.2, open), tilt = portrait ? 0.80 : 0.66, vh = 2 * dist * Math.tan((camera.fov * Math.PI) / 360);
       slab.rotation.y = YAW + (local - 1) * 0.07 + pointer.x * 0.03;
       // The offered square sits in the right half, or on a phone in the upper half.
-      const ox = portrait ? 0 : vh * aspect * 0.205, oy = portrait ? vh * 0.20 : 0.02 * vh;
+      const ox = portrait ? 0 : vh * aspect * 0.205, oy = portrait ? vh * (0.5 - (room + 0.12) / 2) : 0.02 * vh;
       camera.position.set(pointer.x * 0.2, Math.sin(tilt) * dist, Math.cos(tilt) * dist); camera.lookAt(0, 0, 0);
       slab.position.set(ox, 0, 0).addScaledVector(v.set(0, Math.cos(tilt), -Math.sin(tilt)), oy - 0.62);
       u.time.value = time; u.far.value = dist + 0.6; u.sway.value.set(pointer.x * 0.16 + Math.sin(time * 0.22) * 0.05, pointer.y * 0.12);

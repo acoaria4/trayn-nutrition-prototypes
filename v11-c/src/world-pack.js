@@ -77,7 +77,7 @@ export async function packWorld({ images, anisotropy, small }) {
   scene.add(strands);
   const dust = createDust(small ? 90 : 200, '#ff5a48', [8, 5, 6], 0.9); scene.add(dust);
 
-  let portrait = false, aspect = 1, room = 0.5, H = 900;
+  let portrait = false, aspect = 1, H = 900, room = { buy: 0.5, contact: 0.5, from: 0.3, to: 0.8 };
   return {
     scene, camera, title, titleMesh, pouch,
     setRoom(r) { room = r; },
@@ -93,9 +93,9 @@ export async function packWorld({ images, anisotropy, small }) {
       const viewH = 2 * dist * Math.tan((camera.fov * Math.PI) / 360), viewW = viewH * aspect;
       const turn = ss(-2.94, -2.06, q), leave = ss(-1.95, -1.1, q), home = ss(-0.92, -0.04, q);
       // Resting places. On a phone the pack at Buy takes exactly the room the copy leaves above it.
-      const top = 0.085, free = Math.max(0.1, room - top);
-      const hero = { x: 0, y: (portrait ? -0.095 : -0.05) * viewH, s: portrait ? Math.min(viewW * 0.37 / pouch.halfW, viewH * (H < 640 ? 0.225 : 0.255)) : 1.06 };
-      const buy = { x: portrait ? 0 : viewW * 0.2, y: portrait ? viewH * (0.5 - top - free / 2) : -0.01 * viewH, s: portrait ? Math.min(viewW * 0.3 / pouch.halfW, viewH * free * 0.47) : 1.06 };
+      const top = 64 / H, free = Math.max(0.1, room.buy - top), gap = room.to - room.from + 0.045;
+      const hero = { x: 0, y: (portrait ? 0.5 - (room.from - 0.035 + gap / 2) : -0.05) * viewH, s: portrait ? Math.min(viewW * 0.40 / pouch.halfW, viewH * gap * 0.47) : 1.06 };
+      const buy = { x: portrait ? 0 : viewW * 0.2, y: portrait ? viewH * (0.5 - top - free / 2) : -0.01 * viewH, s: portrait ? Math.min(viewW * 0.36 / pouch.halfW, viewH * free * 0.47) : 1.06 };
       const label = { x: portrait ? viewW * 0.12 : -viewW * 0.255, y: portrait ? viewH * 0.12 : -0.035 * viewH, s: portrait ? hero.s * 1.5 : 1.12 };
       const at = (k) => mix(mix(label[k], buy[k], turn), hero[k], home);
       const s = at('s'), x = at('x'), base = at('y');
@@ -106,7 +106,7 @@ export async function packWorld({ images, anisotropy, small }) {
       if (pouch.group.parent !== pack) pack.add(pouch.group); // the 0 g scene borrows it
       const drift = Math.sin(time * 0.55) * 0.02;
       pack.position.set(x, y + drift, 0); pack.scale.setScalar(s);
-      pack.rotation.set(rx - pointer.y * 0.06, ry + pointer.x * 0.16, rz);
+      pack.rotation.set(rx - pointer.y * 0.06, ry + pointer.x * 0.16 + pointer.spin, rz);
       pouch.shared.rig.value.set(pointer.x * 0.35 + Math.sin(time * 0.3) * 0.08, pointer.y * 0.2);
       camera.position.set(pointer.x * 0.12, pointer.y * 0.08, dist - out * 1.1); camera.lookAt(0, 0, 0);
 
