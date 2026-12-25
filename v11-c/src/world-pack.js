@@ -1,4 +1,5 @@
-// World 1 and world 6: the pack in red haze, with the printed sweep running out behind it.
+// The pack in red haze, with the printed sweep running out behind it. One continuous shot carries the
+// second half of the lap: label, buy, contact, and round to the opening again.
 import * as THREE from 'three';
 import { noise, screenVertex, ss, mix } from './glsl.js';
 import { createPouch } from './pouch.js';
@@ -86,40 +87,42 @@ export async function packWorld({ images, anisotropy, small }) {
       strands.material.uniforms.res.value.set(w * dpr, h * dpr); strands.material.uniforms.width.value = (small ? 1.2 : 0.85) * dpr;
       dust.material.uniforms.px.value = dpr;
     },
-    // out: 0 at rest in the hero, 1 when the cut has passed. buy: 0 off, 1 settled at the end.
-    update({ time, out, buy, ending, pointer, intro }) {
-      const dist = portrait ? 8.2 : 6.1;
+    // q: 0 at rest in the opening, 1 a stop later. Before it, -3 label, -2 buy, -1 contact.
+    update({ time, q, pointer, intro }) {
+      const dist = portrait ? 8.2 : 6.1, out = ss(0.08, 0.86, q);
       const viewH = 2 * dist * Math.tan((camera.fov * Math.PI) / 360), viewW = viewH * aspect;
-      let x, y, s, ry, rz, rx;
-      if (!ending) {
-        s = portrait ? Math.min(viewW * 0.37 / pouch.halfW, viewH * (H < 640 ? 0.225 : 0.255)) : 1.06;
-        x = 0; y = portrait ? -0.095 * viewH : -0.05 * viewH; ry = -0.16 + 0.5 * out; rx = 0; rz = -0.05 + 0.03 * out;
-        y += out * 0.35 - (1 - intro) * 0.5; ry -= (1 - intro) * 1.1;
-      } else {
-        // On a phone the pack takes exactly the room the buying copy leaves above it.
-        const top = 0.085, free = Math.max(0.1, room - top); s = portrait ? Math.min(viewW * 0.3 / pouch.halfW, viewH * free * 0.47) : 1.06;
-        x = portrait ? 0 : viewW * 0.2; y = portrait ? viewH * (0.5 - top - free / 2) : -0.01 * viewH;
-        // It arrives showing its label and turns to face the buyer.
-        const e = 1 - (1 - buy) ** 3; ry = mix(-Math.PI * 0.92, -0.2, e); rz = -0.05; rx = 0; y -= (1 - e) * 0.25;
-      }
+      const turn = ss(-2.94, -2.06, q), leave = ss(-1.95, -1.1, q), home = ss(-0.92, -0.04, q);
+      // Resting places. On a phone the pack at Buy takes exactly the room the copy leaves above it.
+      const top = 0.085, free = Math.max(0.1, room - top);
+      const hero = { x: 0, y: (portrait ? -0.095 : -0.05) * viewH, s: portrait ? Math.min(viewW * 0.37 / pouch.halfW, viewH * (H < 640 ? 0.225 : 0.255)) : 1.06 };
+      const buy = { x: portrait ? 0 : viewW * 0.2, y: portrait ? viewH * (0.5 - top - free / 2) : -0.01 * viewH, s: portrait ? Math.min(viewW * 0.3 / pouch.halfW, viewH * free * 0.47) : 1.06 };
+      const label = { x: portrait ? viewW * 0.12 : -viewW * 0.255, y: portrait ? viewH * 0.12 : -0.035 * viewH, s: portrait ? hero.s * 1.5 : 1.12 };
+      const at = (k) => mix(mix(label[k], buy[k], turn), hero[k], home);
+      const s = at('s'), x = at('x'), base = at('y');
+      // It shows its label, turns to face the buyer, leaves upwards, and comes back from below.
+      let y = base + leave * (1 - (home > 0 ? 1 : 0)) * 1.3 * viewH - (home > 0 ? (1 - home) * 1.3 * viewH : 0), ry, rx = 0, rz = -0.05 + 0.03 * out;
+      if (q < -1) ry = mix(-Math.PI + 0.24 - 0.5 * ss(-3, -3.64, q), -0.2, turn) + leave * 1.5; else ry = mix(-1.7, -0.16, home) + 0.5 * out;
+      y += out * 0.35 - (1 - intro) * 0.5; ry -= (1 - intro) * 1.1;
+      if (pouch.group.parent !== pack) pack.add(pouch.group); // the 0 g scene borrows it
       const drift = Math.sin(time * 0.55) * 0.02;
       pack.position.set(x, y + drift, 0); pack.scale.setScalar(s);
       pack.rotation.set(rx - pointer.y * 0.06, ry + pointer.x * 0.16, rz);
       pouch.shared.rig.value.set(pointer.x * 0.35 + Math.sin(time * 0.3) * 0.08, pointer.y * 0.2);
-      camera.position.set(pointer.x * 0.12, pointer.y * 0.08, dist - (ending ? 0 : out * 1.1)); camera.lookAt(0, 0, 0);
+      camera.position.set(pointer.x * 0.12, pointer.y * 0.08, dist - out * 1.1); camera.lookAt(0, 0, 0);
 
-      // The sweep's own bend, at 52% across and 68% down its frame, is pinned to the pack's foot.
-      const sw = (portrait ? 3.5 : 5.6) * s, sh = sw * (images.sweep.naturalHeight / images.sweep.naturalWidth);
-      sweep.scale.set(sw, sh, 1);
-      sweep.position.set(x + (portrait ? 0.02 : 0.02) * s, y + 0.30 * s + drift, -0.6);
-      sweep.material.uniforms.draw.value = ending ? ss(0.35, 1, buy) : intro;
-      strands.position.copy(pack.position); strands.scale.setScalar(s); strands.rotation.y = pointer.x * 0.1 + out * 0.8;
+      // The sweep's own bend, at 52% across and 68% down its frame, is pinned to the pack's foot. It stays when the pack goes.
+      const shown = ss(-2.62, -2, q), grow = 1 + 0.22 * leave * (1 - home), sw = (portrait ? 3.5 : 5.6) * s * grow, sh = sw * (images.sweep.naturalHeight / images.sweep.naturalWidth);
+      const stay = leave * (1 - home), lift = stay * viewH * (portrait ? 0.03 : 0.27), aside = portrait ? 0 : stay * viewW * 0.10; // clear of the contact details
+      const follow = q > -0.5 ? out * 0.35 - (1 - intro) * 0.5 : 0;
+      sweep.scale.set(sw, sh, 1); sweep.position.set(x + 0.02 * s + aside, base + follow + 0.30 * s + drift + lift, -0.6);
+      sweep.material.uniforms.draw.value = shown * intro;
+      strands.position.set(x + aside, base + follow + drift + lift, 0); strands.scale.setScalar(s * grow); strands.rotation.y = pointer.x * 0.1 + out * 0.8;
       strands.material.uniforms.time.value = time;
-      strands.material.uniforms.grow.value = ending ? buy * 0.7 : intro * (1 + out * 1.5);
-      dust.material.uniforms.time.value = time; dust.material.uniforms.rise.value = ending ? buy : out * 1.4;
+      strands.material.uniforms.grow.value = shown * intro * mix(0.7, 1, home) * (1 + out * 1.5);
+      dust.material.uniforms.time.value = time; dust.material.uniforms.rise.value = (q + 4) * 1.2;
       back.uniforms.time.value = time; back.uniforms.turn.value = pointer.x + out;
-      back.uniforms.focus.value.set(0.5 + x / viewW, 0.5 + y / viewH);
-      titleMesh.visible = !ending && !!title.uniforms.map.value;
+      back.uniforms.focus.value.set(0.5 + x / viewW, 0.5 + base / viewH);
+      titleMesh.visible = q > -0.6 && !!title.uniforms.map.value; pack.visible = Math.abs(q + 1) > 0.02;
     },
   };
 }

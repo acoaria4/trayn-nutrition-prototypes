@@ -10,30 +10,62 @@ There is nothing to install or build. The page is plain files plus the copy of t
 ## The idea
 
 Reference: Pioneer, *Corn. Revolutionized.* by Resn. What V11 takes from it is the structure: one subject followed
-inward through separately lit worlds and back again. The artwork, code, copy and transition are TRAYN's own.
+inward through separately lit worlds, every stop composed for one screen, and a scroll that loops. The artwork, code,
+copy, transition and scroll control are TRAYN's own.
 
-| Beat | World | What it says |
+| Stop | World | What it says |
 | --- | --- | --- |
-| 0 | The pack in red haze, the headline standing behind it | Fuel your potential. |
-| 1 | A coil of protein strands | 23 g protein, dry basis, per scoop of about 33 g |
-| 2 | The strands burn off and leave 17 beads | The amino acids on the label, bead volume in proportion to grams |
-| 3 | A heap of cocoa under one low light | Belgian Chocolate. |
-| 4 | Looking down into the mix; scrolling stirs it | One scoop. 200 ml. |
-| 5 | The pack turns from label to front | Get built. Price and Shop |
+| 0 Pack | The pack in red haze, the headline standing behind it | Fuel your potential. |
+| 1 Protein | A coil of protein strands between the headline and the list | 23 g protein per heaped scoop, dry basis; all 17 amino acids with their grams |
+| 2 Flavour | A tablet of dark chocolate, each square moulded with the TRAYN mark; a ripple runs through and squares snap free | Belgian Chocolate. |
+| 3 Quality | The pack inside a nought turned from steel, strands winding round it | 0 g added sugar, the claims printed on the pack, and the batch certificate of analysis |
+| 4 Label | The back of the pack beside six tabs: nutrition, amino acids, ingredients, use, storage and warnings, questions | Know your pack. |
+| 5 Buy | The pack turns to its front | Get built. Price and Shop |
+| 6 Contact | The pack leaves upwards, the sweep stays | Raise your standard. Address, care, policies |
 
-The label in full, questions and footer follow as an ordinary page.
-Worlds are joined by a cut shaped like the red and silver sweep printed on the pack (`src/cut.js`).
+Then the pack rises from below into stop 0. Label round to Pack is one unbroken shot; the other four joins are a cut
+shaped like the red and silver sweep printed on the pack (`src/cut.js`).
+
+## Scrolling
+
+The page itself never scrolls. `src/scroll.js` turns wheel, touch, keys and links into one number that can run on for
+ever in either direction, and comes to rest on a composed stop. `src/dial.js` is the control on the right: the ring holds
+still, the stops roll through it on an endless drum, and the red arc closes once per lap. Drag it to scrub, press a stop to
+travel there. If a label sheet is ever taller than its space, that sheet scrolls by itself first.
+
+## The batch certificate
+
+`quality.json` holds GMN's certificate of analysis for batch TBC586 (report GMN/26/586), shown at Quality as a page. For a new
+batch, replace every value, then run `build-page.py`. GMN is TRAYN's contract manufacturer, so the page says "Made and tested
+by"; never call these results independent. The PDF is left out because its rows are misnumbered and GMN is to correct it. When
+the corrected copy arrives, put it in `assets/` and name it in `pdf`; the link then appears.
+
+**The separate lab test results are still to come.** Until `lab_tests` is filled in from that report, the sheet shows a pink
+"To add" line. Do not publish while it shows.
 
 ## Where things are
 
-- `src/main.js`: scroll position becomes one number, `beat` (0 to 5). Text windows and cut positions are the two tables there.
-- `src/world-*.js`: one file per world. `strands.js`, `pouch.js`, `dust.js` are shared parts.
-- `src/aminos.js`: grams per serving, as printed on the label.
-- `build-page.py` writes `index.html`, taking the label tables, questions and footer from `v10-claude/index.html`. Edit copy here, not in `index.html`.
-- `?beat=2.5` holds one moment. `?still` shows the version without motion, which reduced-motion visitors get.
+- `src/main.js`: turns the scroll number into `beat` (0 to 7, where 7 is 0). Cut positions and text timing are there.
+- `src/world-*.js`: one file per world. `strands.js`, `pouch.js`, `dust.js` are shared parts. 
+  No longer loaded, kept from earlier versions: `world-mix.js`, `world-cocoa.js`, `world-cocoa-live.js`, `film.js`, `aminos.js`, `still-2.webp`, `assets/cocoa/`, `tools/`.
+- `src/label.js`: the tabs.
+- `build-page.py` writes `index.html`, taking the label, questions and footer from `v10-claude/index.html`. Edit copy here, not in `index.html`.
+- `?beat=2.5` holds one moment. `?still` shows the version without motion, which reduced-motion visitors get: an ordinary scrolling page.
+
+## The cocoa pour (retired)
+
+The owner found this scene crude on 25 December 2026 and it was replaced. Kept for reference.
+
+Path traced in Blender for V11, approved by the owner on 25 December 2026. Procedural: no outside models or textures.
+
+    "E:\Blender 5.2\blender.exe" -b -P tools\cocoa_render.py -- shot=wide     (then shot=tall)
+    python tools\cocoa_encode.py
+
+Masters are in `output/v11-cocoa/` (ignored by git), the encoded frames in `assets/cocoa/` (9.5 MB, not loaded by the page).
 
 ## Assets
 
-Nothing was generated for V11. Pack front, back, label, logo, foil and fonts are copied unchanged from V10.
-`sweep.webp` is the last frame of V10's Blender slipstream. `still-1..4.webp` are captures of these worlds.
-The strands, beads, cocoa and mix are drawn live in code and are illustrations, not photographs of the product.
+Pack front, back, label, logo, foil and fonts are copied unchanged from V10. `sweep.webp` is the last frame of V10's
+Blender slipstream. `still-1`, `3` and `4.webp` are captures of these worlds. `mark-height.webp` is
+the TRAYN mark from the logo as a height map, for the mould. The strands, the chocolate and the steel nought are drawn live in code. They are illustrations: the product is a powder.
+No Higgsfield credits were used.

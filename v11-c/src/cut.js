@@ -14,7 +14,7 @@ export function createCut() {
     vec3 encode(vec3 c){ return mix(c*12.92,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c)); }
     // Rolls off only what is brighter than print white, so the pack artwork passes through untouched.
     vec3 shoulder(vec3 c){ vec3 o=max(c-.82,0.); return min(c,.82)+.18*(1.-exp(-o/.18)); }
-    float curve(float x){ return .46*pow(x,2.1)+.05*sin(x*4.2+.3); }
+    float curve(float x){ return .46*pow(max(x,0.),2.1)+.05*sin(x*4.2+.3); }
     void main(){
       vec3 c;
       if(cut<=0.) c=texture2D(a,vUv).rgb;

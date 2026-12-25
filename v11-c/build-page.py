@@ -1,6 +1,6 @@
 """Writes index.html. The label tables, questions and footer come straight from V10, whose
 wording was checked against the printed label, so nothing is retyped here."""
-import re, pathlib
+import json, re, pathlib
 here = pathlib.Path(__file__).parent
 v10 = (here.parent / 'v10-claude' / 'index.html').read_text(encoding='utf8')
 cut = lambda a, b: v10[v10.index(a):v10.index(b, v10.index(a)) + len(b)]
@@ -10,7 +10,33 @@ panel = panel.rstrip()
 if panel.endswith('</div>'): panel = panel[:-6]
 questions = '\n'.join(re.findall(r'<details><summary>.*?</details>', cut('<section class="questions"', '</section>'), re.S))
 footer = cut('<footer>', '</footer>')
-fix = lambda s: s.replace('./src/', './src/')
+def between(text, a, b): i = text.index(a) + len(a); return text[i:text.index(b, i)]
+nutrition = between(panel, '<table aria-labelledby="t-nut">', '</table>')
+groups = re.findall(r'<tr class="?group"?><th[^>]*>(.*?)</th></tr>(.*?)</tbody>', panel, re.S)
+assert [g[0] for g in groups] == ['Essential', 'Semi-essential', 'Non-essential'] and sum(g[1].count('<tr') for g in groups) == 17
+aminos = '\n'.join(f'<table class="g{i}"><caption>{name}</caption><tbody>{rows}</tbody></table>' for i, (name, rows) in enumerate(groups))
+ingredients = between(panel, '<h3>Ingredients</h3>', '<h3>')
+use = between(panel, '<h3>How to use</h3>', '<details')
+storage = between(panel, '<summary>Storage and warnings</summary>', '</details>')
+faq = [(q, a) for q, a in re.findall(r'<details><summary>(.*?)</summary><p>(.*?)</p></details>', questions, re.S) if '#label' not in a]
+assert len(faq) == 3
+faq = '\n'.join(f'<dt>{q}</dt><dd>{a}</dd>' for q, a in faq)
+# The amino acids beside the strands: the same figures, set as three short lists with a line as long as the amount.
+def acids(name, rows): return f'<div><h3>{name}</h3><ul>' + ''.join(f'<li style="--v:{v}"><span>{a}</span><b>{g.replace(" ", "&nbsp;")}</b></li>' for v, a, g in re.findall(r'--v:([\d.]+)"><th[^>]*>(.*?)</th><td class="s">(.*?)</td>', rows)) + '</ul></div>'
+acid_list = ''.join(acids(*g) for g in groups); assert acid_list.count('<li') == 17
+# The batch certificate. Every value comes from the certificate itself; an empty field says so on the page.
+Q = json.loads((here / 'quality.json').read_text(encoding='utf8'))
+lab = ('<div class="lab"><h3>Lab test results</h3><table><tbody>' + ''.join(f'<tr><th scope="row">{r["test"]}</th><td>{r["result"]}</td></tr>' for r in Q['lab_tests']) + '</tbody></table></div>') if Q['lab_tests'] else '<p class="draft"><b>Lab test results.</b> To add when the report arrives.</p>'
+field = lambda v: v if v else '<i>To add</i>'
+batch = ''.join(f'<div><dt>{t}</dt><dd>{field(Q[k])}</dd></div>' for k, t in [('batch', 'Batch no.'), ('manufactured', 'Manufactured'), ('best_before', 'Best before'), ('made_and_tested_by', 'Made and tested by'), ('report_no', 'Report no.'), ('tested_on', 'Tested on')])
+results = ''.join(f'<tr><th scope="row">{r["test"]}</th><td>{r["label"] or "&ndash;"}</td><td>{field(r["result"])}</td></tr>' for r in Q['results'])
+address, care = re.findall(r'<p>((?:Marketed|Customer).*?)</p>', footer, re.S)
+address, care = address.replace('Marketed by', '<b>Marketed by</b><br>', 1), care.replace('Customer care', '<b>Customer care</b>', 1)
+policies = between(footer, '<ul>', '</ul>')
+TABS = [('nutrition', 'Nutrition'), ('amino', 'Amino acids'), ('ingredients', 'Ingredients'), ('use', 'How to use'), ('storage', 'Storage, warnings'), ('questions', 'Questions')]
+tabs = ''.join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="{k}" aria-selected="{"true" if i == 0 else "false"}"{"" if i == 0 else " tabindex=-1"}>{t}</button>' for i, (k, t) in enumerate(TABS))
+sheet = lambda k, title, body: f'<div class="sheet" id="{k}" role="tabpanel" aria-labelledby="tab-{k}"><h3>{title}</h3>{body}</div>'
+STOPS = [('top', 'Pack'), ('protein', 'Protein'), ('flavour', 'Flavour'), ('quality', 'Quality'), ('label', 'Label'), ('buy', 'Buy'), ('contact', 'Contact')]
 SHOP = 'https://traynnutrition.com/products/trayn-whey-rich-chocolate'
 NE = '<svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M3.5 12.5 12 4M4 4h8v8"/></svg>'
 def head(level, lines, id_=''):
@@ -23,7 +49,7 @@ page = f'''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>TRAYN WHEY, Belgian Chocolate</title>
-<meta name="description" content="Inside TRAYN Belgian Chocolate whey protein concentrate. 23&nbsp;g protein (dry basis) per scoop of about 33&nbsp;g. 500&nbsp;g, 15 servings.">
+<meta name="description" content="Inside TRAYN Belgian Chocolate whey protein concentrate. 23&nbsp;g protein (dry basis) per heaped scoop, 0&nbsp;g added sugar. 500&nbsp;g, 15 servings.">
 <meta name="theme-color" content="#090909">
 <link rel="icon" href="./assets/favicon.png" type="image/png">
 <link rel="preload" href="./assets/fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,51 +70,58 @@ page = f'''<!doctype html>
   <a class="shop" href="{SHOP}">Shop {NE}</a>
 </header>
 
+<div class="stage">
+  <canvas id="stage" aria-hidden="true"></canvas>
 <main>
-<div class="journey" id="top">
-  <i class="mark" id="protein" style="--b:1"></i><i class="mark" id="aminos" style="--b:2"></i><i class="mark" id="flavour" style="--b:3"></i><i class="mark" id="mix" style="--b:4"></i><i class="mark" id="buy" style="--b:5"></i>
-  <div class="stage">
-    <canvas id="stage" aria-hidden="true"></canvas>
-    <div class="tags" aria-hidden="true"></div>
-
-    <section class="panel p0" data-b="0" aria-label="Fuel your potential">
+    <section class="panel p0" id="top" aria-label="Fuel your potential">
       {head(1, [('Fuel your', 0), ('Potential.', 1)])}
       <img class="still" src="./assets/front.webp" width="855" height="1332" alt="TRAYN WHEY pouch, Belgian Chocolate, 500&nbsp;g">
       <p class="intro"><strong>Belgian Chocolate whey protein.</strong><br>500&nbsp;g, 15&nbsp;servings. Go inside one scoop.</p>
       <a class="down" href="#protein"><span>Scroll to go in</span><i></i></a>
     </section>
 
-    <section class="panel p1" data-b="1">
+    <section class="panel p1" id="protein">
       <p class="eyebrow"><b>01</b> / The protein</p>
       {head(2, [('23 g', 1), ('Protein.', 0)])}
-      <p>In one heaped scoop of about 33&nbsp;g, measured on a dry basis. It comes from whey protein concentrate, the first ingredient on our label.</p>
+      <p>In every heaped scoop, on a dry basis, with the 17 amino acids listed on our label.</p>
+      <div class="acids">{acid_list}<p class="fine">Per serving. Approximate values, as printed on the label.</p></div>
     </section>
 
-    <section class="panel p2" data-b="2">
-      <p class="eyebrow"><b>02</b> / The amino acids</p>
-      {head(2, [('17 amino', 0), ('Acids.', 1)])}
-      <p>Every bead is an amino acid printed on our label. The bigger the bead, the more of it in your scoop.</p>
-      <div class="readout">
-        <button type="button" data-step="-1" aria-label="Previous amino acid">{NE.replace('M3.5 12.5 12 4M4 4h8v8','M14 8H3M7.5 3.5 3 8l4.5 4.5')}</button>
-        <p id="amino" aria-live="polite"><span class="name">Leucine</span><span class="kind">Essential</span><strong>2.79&nbsp;g</strong></p>
-        <button type="button" data-step="1" aria-label="Next amino acid">{NE.replace('M3.5 12.5 12 4M4 4h8v8','M2 8h11M8.5 3.5 13 8l-4.5 4.5')}</button>
-      </div>
-      <p class="fine">Per 33&nbsp;g serving. Approximate values, as printed.</p>
-    </section>
-
-    <section class="panel p3" data-b="3">
-      <p class="eyebrow"><b>03</b> / The flavour</p>
+    <section class="panel p2" id="flavour">
+      <p class="eyebrow"><b>02</b> / The flavour</p>
       {head(2, [('Belgian', 0), ('Chocolate.', 0)])}
-      <p>Whey concentrate with alkalized cocoa powder. Sweetened with sucralose, with no sucrose added.</p>
+      <p>Whey protein concentrate with alkalized cocoa powder and chocolate flavour.</p>
     </section>
 
-    <section class="panel p4" data-b="4">
-      <p class="eyebrow"><b>04</b> / The mix</p>
-      {head(2, [('One scoop.', 0), ('200 ml.', 0)])}
-      <p>Cold water or milk, in a glass or shaker cup. Stir or shake until well mixed.</p>
+    <section class="panel p3" id="quality">
+      <p class="eyebrow"><b>03</b> / The quality</p>
+      {head(2, [('0 g added', 1), ('Sugar.', 0)])}
+      <ul class="claims"><li>100% whey protein</li><li>Gluten-free</li><li>50&nbsp;mg digestive enzymes</li><li>FSSAI licensed</li></ul>
+      <button type="button" class="report" id="open-coa"><span><b>Certificate of analysis</b>Batch {Q["batch"]}, tested {Q["tested_on"]}</span>{NE}</button>
     </section>
 
-    <section class="panel p5" data-b="5">
+    <section class="panel p4" id="label" aria-labelledby="h-label">
+      <div class="facts">
+        <p class="eyebrow"><b>04</b> / The label</p>
+        <h2 class="big solid" id="h-label">Know your <span class="red">pack.</span></h2>
+        <div class="tabs" role="tablist" aria-label="Label">{tabs}</div>
+        <div class="tables" data-per="s" data-scroll>
+          <fieldset class="per"><legend>Show values per</legend>
+            <label><input type="radio" name="per" value="s" checked><span>33&nbsp;g serving</span></label>
+            <label><input type="radio" name="per" value="h"><span>100&nbsp;g</span></label>
+          </fieldset>
+          {sheet('nutrition', 'Nutrition', f'<table>{nutrition}</table>')}
+          {sheet('amino', 'Amino acids', f'<div class="aminos">{aminos}</div>')}
+          {sheet('ingredients', 'Ingredients', ingredients)}
+          {sheet('use', 'How to use', use)}
+          {sheet('storage', 'Storage and warnings', storage)}
+          {sheet('questions', 'Questions', f'<dl class="faq">{faq}</dl>')}
+        </div>
+        <p class="under"><button type="button" class="link" id="open-art">See the printed label {NE}</button><span class="fine">Values are approximate, as printed.</span></p>
+      </div>
+    </section>
+
+    <section class="panel p5" id="buy">
       <p class="eyebrow">TRAYN WHEY / Belgian Chocolate</p>
       {head(2, [('Get', 0), ('Built.', 1)])}
       <img class="still" src="./assets/front.webp" width="855" height="1332" alt="TRAYN WHEY pouch, Belgian Chocolate, 500&nbsp;g" loading="lazy">
@@ -97,27 +130,24 @@ page = f'''<!doctype html>
       <a class="buy-now" href="{SHOP}">Shop Belgian Chocolate {NE}</a>
       <p class="fine">Opens the product page on traynnutrition.com.</p>
     </section>
-
-    <nav class="rail" aria-label="Story"><a href="#top">Pack</a><a href="#protein">Protein</a><a href="#aminos">Amino acids</a><a href="#flavour">Flavour</a><a href="#mix">Mix</a><a href="#buy">Buy</a></nav>
-  </div>
-</div>
-
-<section class="label" id="label" aria-labelledby="h-label">
-  <div class="label-head">
-    <p class="eyebrow"><b>05</b> / The label</p>
-    <h2 class="big solid" id="h-label">Know your <span class="red">pack.</span></h2>
-    <img src="./assets/back.webp" width="916" height="1417" alt="Back of the TRAYN WHEY pouch" loading="lazy">
-  </div>
-  <div class="facts">{panel}</div>
-</section>
-
-<section class="questions" id="questions" aria-labelledby="h-q">
-  <div><p class="eyebrow"><b>06</b> / Questions</p><h2 class="big solid" id="h-q">Good questions.</h2></div>
-  <div>{questions}</div>
-</section>
 </main>
-
-{footer}
+    <footer class="panel p6" id="contact">
+      {head(2, [('Raise your', 0), ('Standard.', 1)])}
+      <div class="foot"><p>{address}</p><p>{care}</p><div><b>Policies</b><ul>{policies}</ul></div></div>
+    </footer>
+  <nav class="dial" aria-label="Story"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/><circle class="arc" cx="22" cy="22" r="20" pathLength="100"/></svg>{''.join(f'<a href="#{k}"><span>{t}</span></a>' for k, t in STOPS)}</nav>
+</div>
+<dialog id="coa" aria-labelledby="h-coa">
+  <div class="cert">
+    <form method="dialog"><button>Close</button></form>
+    <p class="eyebrow">TRAYN WHEY / Belgian Chocolate, 500&nbsp;g</p>
+    <h2 class="big solid" id="h-coa">Certificate <span class="red">of analysis.</span></h2>
+    <dl class="batch">{batch}</dl>
+    <table><thead><tr><th scope="col">Per 100&nbsp;g</th><th scope="col">On the label</th><th scope="col">This batch</th></tr></thead><tbody>{results}</tbody></table>
+    {lab}
+    <p class="fine">{Q["conclusion"]} {Q["method"]} FSSAI Lic. No. 12426999000470.{f' <a href="./assets/{Q["pdf"]}" target="_blank" rel="noopener">Open the certificate (PDF)</a>' if Q['pdf'] else ''}</p>
+  </div>
+</dialog>
 <dialog id="art" aria-label="Printed label">
   <form method="dialog"><button>Close label</button></form>
   <div class="art-scroll" tabindex="0"><img id="art-img" data-src="./assets/label.webp" width="2711" height="3600" alt="Printed back label of TRAYN WHEY. All of its text is on this page."></div>

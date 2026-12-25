@@ -1,46 +1,41 @@
-// One number drives the whole story: `beat`, 0 to 5, read from the page's own scroll position.
-// Every world is a pure function of beat plus a slow idle clock, so any point is a valid place to
-// stop and scrolling back plays everything in reverse.
+// One number drives the whole story: `beat`, 0 up to 7, where 7 is 0 again. Every world is a pure
+// function of beat plus a slow idle clock, so any point can be held and going back plays in reverse.
 import { ss, clamp01, mix } from './glsl.js';
-import { AMINOS, KINDS } from './aminos.js';
+import { createLabel } from './label.js';
+import { createScroll } from './scroll.js';
+import { createDial } from './dial.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, live = root.classList.contains('live');
 
-// Label reader and per-serving switch: these work in every mode.
-$$('[name=per]').forEach((i) => i.addEventListener('change', () => { $('.tables').dataset.per = i.value; }));
+const label = createLabel($('.p4'));
 $('#open-art').addEventListener('click', () => { const img = $('#art-img'); img.src ||= img.dataset.src; $('#art').showModal(); });
 
-let active = 0, touched = false;
-const readout = $('#amino'), tags = $('.tags');
-const tagEls = AMINOS.map((a) => { const s = document.createElement('span'); s.textContent = a.name; tags.append(s); return s; });
-function choose(i) {
-  active = (i + AMINOS.length) % AMINOS.length; const a = AMINOS[active];
-  $('.name', readout).textContent = a.name; $('.kind', readout).textContent = KINDS[a.kind]; $('strong', readout).textContent = `${a.grams.toFixed(2)}\u00a0g`;
-  tagEls.forEach((t, k) => t.classList.toggle('active', k === active));
-}
-choose(0);
-$$('[data-step]').forEach((b) => b.addEventListener('click', () => choose(active + Number(b.dataset.step))));
+$('#open-coa').addEventListener('click', () => $('#coa').showModal());
+
+// Links to a sheet of the label open that sheet, in every mode.
+const openSheet = (hash) => label.open(hash.slice(1));
+document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (a) openSheet(a.hash); });
+openSheet(location.hash);
 
 const still = (why) => { root.className = ''; if (why) console.warn('TRAYN: showing the still version.', why); };
 if (live) start().catch(still);
 
 async function start() {
   const THREE = await import('three');
-  const canvas = $('#stage'), stage = $('.stage'), journey = $('.journey');
+  const canvas = $('#stage'), stage = $('.stage'), panels = $$('.panel');
   const small = matchMedia('(max-width: 759px), (pointer: coarse)').matches;
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { return still(e); }
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.autoClear = true;
 
   const load = async (name) => { const i = new Image(); i.src = new URL(`../assets/${name}`, import.meta.url); await i.decode(); return i; };
-  const [front, back, foil, sweep] = await Promise.all(['front.webp', 'back.webp', 'foil.webp', 'sweep.webp'].map(load));
+  const [front, back, foil, sweep, markImage] = await Promise.all(['front.webp', 'back.webp', 'foil.webp', 'sweep.webp', 'mark-height.webp'].map(load));
   await document.fonts.load('800 100px Barlow');
-  const [{ packWorld }, { chainWorld }, { cocoaWorld }, { mixWorld }, { createCut }] = await Promise.all(
-    ['world-pack', 'world-chain', 'world-cocoa', 'world-mix', 'cut'].map((f) => import(`./${f}.js`)));
+  const [{ packWorld }, { chainWorld }, { barWorld }, { zeroWorld }, { createCut }] = await Promise.all(['world-pack', 'world-chain', 'world-bar', 'world-zero', 'cut'].map((f) => import(`./${f}.js`)));
   const pack = await packWorld({ images: { front, back, foil, sweep }, anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()), small });
-  const chain = chainWorld({ small }), cocoa = cocoaWorld({ small }), mixed = mixWorld(), cut = createCut();
-  const worlds = [pack, chain, cocoa, mixed];
+  const chain = chainWorld({ small }), bar = barWorld({ small, markImage }), zero = zeroWorld({ small, pouch: pack.pouch }), cut = createCut();
+  const worlds = [pack, chain, bar, zero];
   const target = () => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: small ? 2 : 4 });
   const A = target(), B = target();
 
@@ -72,89 +67,68 @@ async function start() {
     W = w; H = h; const dpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75) * quality;
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
     A.setSize(Math.round(w * dpr), Math.round(h * dpr)); B.setSize(A.width, A.height);
-    worlds.forEach((o) => o.resize(w, h, dpr)); cut.u.aspect.value = w / h; drawTitle(w, h, dpr); measure();
+    worlds.forEach((o) => o.resize(w, h, dpr)); cut.u.aspect.value = w / h; drawTitle(w, h, dpr);
     const buyCopy = $('.p5 .eyebrow'), was = buyCopy.style.transform; buyCopy.style.transform = 'none';
     pack.setRoom((buyCopy.getBoundingClientRect().top - stage.getBoundingClientRect().top) / h); buyCopy.style.transform = was;
   }
-  let topY = 0, seg = 1;
-  function measure() { topY = journey.getBoundingClientRect().top + scrollY; seg = (journey.offsetHeight - H) / 5; }
   addEventListener('resize', () => resize());
 
-  // Text windows: [arrive from, arrive by, leave from, leave by]
-  const windows = [[-2, -1, 0.10, 0.40], [0.74, 1, 1.20, 1.42], [1.62, 1.94, 2.20, 2.42], [2.78, 3, 3.20, 3.42], [3.78, 4, 4.20, 4.42], [4.72, 4.96, 9, 10]];
-  const panels = $$('.panel'), rail = $$('.rail a');
+  // Each panel is centred on its own stop: it arrives over the last quarter of a beat and leaves over the next.
+  const N = panels.length, scroll = createScroll({ stops: N, element: stage, busy: () => !!$('dialog[open]') });
+  const dial = createDial($('.dial'), scroll), away = (b, i) => scroll.wrap(b - i + N / 2) - N / 2;
+  const view = (d) => { const inn = ss(-0.27, -0.03, d), out = ss(0.16, 0.40, d); return { o: inn * (1 - out), y: (1 - inn) * 46 - out * 70, r: ss(-0.2, -0.03, d) }; };
   function text(b) {
     panels.forEach((p, i) => {
-      const [a, z, c, d] = windows[i], inn = ss(a, z, b), out = ss(c, d, b), o = inn * (1 - out), on = o > 0.004;
+      const { o, y, r } = view(away(b, i)), on = o > 0.004;
       if (on !== p.classList.contains('on')) p.classList.toggle('on', on);
       if (!on) return;
-      p.style.setProperty('--o', o.toFixed(3)); p.style.setProperty('--y', ((1 - inn) * 46 - out * 70).toFixed(1));
-      p.style.setProperty('--r', ss(a + (z - a) * 0.3, z - 0.01, b).toFixed(3));
+      p.style.setProperty('--o', o.toFixed(3)); p.style.setProperty('--y', y.toFixed(1)); p.style.setProperty('--r', r.toFixed(3));
     });
-    const now = Math.min(5, Math.max(0, Math.round(b)));
-    rail.forEach((r, i) => (i === now ? r.setAttribute('aria-current', 'step') : r.removeAttribute('aria-current')));
   }
-  // Tabbing to something in a hidden panel brings its scene on screen.
-  panels.forEach((p, i) => p.addEventListener('focusin', () => { if (Math.abs(beat - i) > 0.2 && p.contains(document.activeElement) && document.activeElement.matches(':focus-visible')) scrollTo(0, topY + seg * i); }));
+  const stopOf = (el) => panels.indexOf(el?.closest('.panel'));
+  // Links travel the short way round the loop. Tabbing to something off screen brings its stop in.
+  const follow = (hash) => { const i = hash.length > 1 ? stopOf(document.getElementById(hash.slice(1))) : -1; if (i >= 0) scroll.visit(i); return i; };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const i = follow(a.hash); if (i < 0) return; e.preventDefault(); history.replaceState(null, '', i ? a.hash : location.pathname + location.search);
+    if (a.classList.contains('skip')) $('[role=tab][aria-selected=true]').focus({ preventScroll: true });
+  });
+  addEventListener('hashchange', () => { openSheet(location.hash); follow(location.hash); });
+  panels.forEach((p, i) => p.addEventListener('focusin', (e) => { if (Math.abs(away(beat, i)) > 0.2 && e.target.matches(':focus-visible')) scroll.visit(i); }));
 
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-  const nearest = (x, y, reach) => { let best = -1, bd = 1e9; chain.screen.forEach((s, i) => { const d = Math.hypot(s.x - x, s.y - y) - s.r; if (d < reach && d + s.depth * 3 < bd) { bd = d + s.depth * 3; best = i; } }); return best; };
-  stage.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    pointer.tx = (e.clientX / W) * 2 - 1; pointer.ty = 1 - (e.clientY / H) * 2;
-    if (beat > 1.7 && beat < 2.4) { const i = nearest(e.clientX, e.clientY, 14); canvas.style.cursor = i < 0 ? '' : 'pointer'; if (i >= 0 && i !== active) choose(i); }
-  });
-  stage.addEventListener('click', (e) => { if (beat > 1.7 && beat < 2.4 && !e.target.closest('a,button')) { const i = nearest(e.clientX, e.clientY, 30); if (i >= 0) choose(i); } });
+  stage.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { pointer.tx = (e.clientX / W) * 2 - 1; pointer.ty = 1 - (e.clientY / H) * 2; } });
 
-  function tagPositions(b) {
-    const o = ss(1.75, 2, b) * (1 - ss(2.18, 2.36, b)); tags.style.opacity = o; if (!o) return;
-    const depths = chain.screen.map((s) => s.depth), near = Math.min(...depths), far = Math.max(...depths);
-    chain.screen.forEach((s, i) => {
-      const f = 1 - (s.depth - near) / (far - near), right = s.x < W * 0.86;
-      tagEls[i].style.opacity = i === active ? 1 : ss(0.55, 0.9, f) * 0.85;
-      tagEls[i].style.transform = `translate3d(${(s.x + (right ? s.r + 9 : -s.r - 9)).toFixed(1)}px,${s.y.toFixed(1)}px,0) translate(${right ? '0' : '-100%'},-50%)`;
-    });
-  }
-
-  // Which worlds are on screen, and how far the cut between them has travelled.
-  const CUTS = [0.34, 2.36, 3.36, 4.36], LEN = 0.48;
-  const local = (b, from, rest) => (b < rest ? (b - from) / (rest - from) : 1 + (b - rest) / (from + 1 + LEN - rest));
-  function pose(i, b, time, intro) {
-    if (i === 0) pack.update({ time, out: ss(0.08, 0.86, b), buy: 0, ending: false, pointer, intro });
-    if (i === 1) chain.update({ time, local: b < 1 ? (b - 0.34) / 0.66 : b, pointer, active: b > 1.6 ? active : -1 });
-    if (i === 2) cocoa.update({ time, local: local(b, 2.36, 3), pointer });
-    if (i === 3) mixed.update({ time, local: local(b, 3.36, 4), pointer });
-    if (i === 4) pack.update({ time, out: 0, buy: clamp01((b - 4.4) / 0.58), ending: true, pointer, intro: 1 });
-  }
-  const world = (i) => worlds[i % 4];
+  // Four cuts a lap. From Label round to the opening again is one unbroken shot of the pack.
+  const CUTS = [0.34, 1.36, 2.36, 3.36], LEN = 0.48;
+  const local = (b, i) => { const from = CUTS[i - 1]; return b < i ? (b - from) / (i - from) : 1 + (b - i) / (CUTS[i] + LEN - i); };
+  function pose(i, b, time, intro) { if (i) worlds[i].update({ time, local: local(b, i), pointer }); else pack.update({ time, q: b > 3 ? b - N : b, pointer, intro }); }
   function render(b, time, intro) {
-    let k = CUTS.findIndex((c) => b < c + LEN); if (k < 0) k = 4;
-    const t = k < 4 ? clamp01((b - CUTS[k]) / LEN) : 0;
-    pose(k, b, time, intro); renderer.setRenderTarget(A); renderer.render(world(k).scene, world(k).camera);
-    if (t > 0) { pose(k + 1, b, time, intro); renderer.setRenderTarget(B); renderer.render(world(k + 1).scene, world(k + 1).camera); }
+    let k = CUTS.findIndex((c) => b < c + LEN); if (k < 0) k = 0;
+    const t = b < CUTS[3] + LEN ? clamp01((b - CUTS[k]) / LEN) : 0, next = (k + 1) % 4;
+    pose(k, b, time, intro); renderer.setRenderTarget(A); renderer.render(worlds[k].scene, worlds[k].camera);
+    if (t > 0) { pose(next, b, time, intro); renderer.setRenderTarget(B); renderer.render(worlds[next].scene, worlds[next].camera); }
     cut.u.a.value = A.texture; cut.u.b.value = B.texture; cut.u.cut.value = t; cut.u.time.value = time;
     renderer.setRenderTarget(null); renderer.render(cut.scene, cut.camera);
   }
 
   let beat = 0, last = performance.now(), clock = 0, slow = 0, fast = 0, born = 0, running = true;
-  const read = () => Math.min(5, Math.max(0, (scrollY - topY) / seg));
-  resize(true); beat = read();
+  resize(true); const first = stopOf(document.getElementById(location.hash.slice(1))); if (first > 0) scroll.jump(first); beat = scroll.wrap(scroll.pos);
   // Compile every shader before the first scroll, so no cut stutters while a program links.
-  for (const b of [0, 1.5, 3, 4]) render(b, 0, 1);
+  for (const b of [0, 1, 2, 3]) render(b, 0, 1);
 
   const query = new URLSearchParams(location.search), held = query.has('beat') ? Number(query.get('beat')) : null;
   function frame(now) {
     requestAnimationFrame(frame);
     const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now;
-    root.classList.toggle('past', scrollY > topY + seg * 5 + H * 0.6);
-    if (document.hidden || scrollY > topY + seg * 5 + H + 60) return;
+    if (document.hidden) return;
     clock += dt; born += dt;
-    beat += (read() - beat) * (1 - Math.exp(-dt * 9)); if (Math.abs(read() - beat) < 0.0004) beat = read();
-    if (held !== null) beat = held;
+    beat = held !== null ? scroll.wrap(held) : scroll.wrap(scroll.tick(dt));
     pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-dt * 4)); pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-dt * 4));
     const intro = held !== null ? 1 : 1 - (1 - clamp01(born / 1.7)) ** 3;
-    pack.title.uniforms.shift.value = (ss(0.10, 0.40, beat) * 70 * 1.6) / H; pack.title.uniforms.fade.value = 1 - ss(0.16, 0.44, beat);
-    render(beat, clock, intro); text(beat); tagPositions(beat);
+    // The solid headline behind the pack moves and fades with the outline in front of it.
+    const h = view(away(beat, 0)); pack.title.uniforms.shift.value = (-h.y * 1.6) / H; pack.title.uniforms.fade.value = h.o;
+    render(beat, clock, intro); text(beat); dial(held !== null ? held : scroll.pos);
     stage.dataset.beat = beat.toFixed(3);
     // A machine that cannot keep up gets fewer pixels, not fewer frames.
     if (raw < 200 && born > 2) { slow = raw > 24 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 30 && quality > 0.55 && !query.has('beat')) { quality -= 0.15; slow = 0; resize(true); } }

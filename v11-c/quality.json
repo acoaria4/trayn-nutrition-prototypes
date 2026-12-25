@@ -1,0 +1,40 @@
+{
+  "_": "Copied from GMN's certificate of analysis, report GMN/26/586. GMN is TRAYN's contract manufacturer, so never call these results independent or third-party. For a new batch, replace every value from its own certificate, then run build-page.py. pdf stays null until GMN's corrected certificate is in assets/. lab_tests stays null until the separate lab test report arrives; then list its rows as {test, result}.",
+  "batch": "TBC586",
+  "manufactured": "3 December 2026",
+  "best_before": "2 June 2028",
+  "made_and_tested_by": "GMN Healthcare Private Limited",
+  "report_no": "GMN/26/586",
+  "tested_on": "4 December 2026",
+  "results": [
+    {
+      "test": "Protein (dry basis)",
+      "label": "69.0 g",
+      "result": "69.6 g"
+    },
+    {
+      "test": "Total fat",
+      "label": "6.0 g",
+      "result": "6.20 g"
+    },
+    {
+      "test": "Carbohydrate",
+      "label": "18.0 g",
+      "result": "17.8 g"
+    },
+    {
+      "test": "Moisture",
+      "label": null,
+      "result": "3.96%"
+    },
+    {
+      "test": "Ash",
+      "label": null,
+      "result": "2.4%"
+    }
+  ],
+  "method": "Methods: AOAC 20th Edition 2016 and the GMN Lab Manual; carbohydrate by calculation.",
+  "conclusion": "GMN reports that the sample complies with its specification.",
+  "pdf": null,
+  "lab_tests": null
+}
