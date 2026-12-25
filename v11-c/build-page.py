@@ -1,6 +1,7 @@
 """Writes index.html. The label tables, questions and footer come straight from V10, whose
 wording was checked against the printed label, so nothing is retyped here."""
 import json, re, pathlib
+from glitch_mark import mark
 here = pathlib.Path(__file__).parent
 v10 = (here.parent / 'v10-claude' / 'index.html').read_text(encoding='utf8')
 cut = lambda a, b: v10[v10.index(a):v10.index(b, v10.index(a)) + len(b)]
@@ -31,8 +32,12 @@ field = lambda v: v if v else '<i>To add</i>'
 batch = ''.join(f'<div><dt>{t}</dt><dd>{field(Q[k])}</dd></div>' for k, t in [('batch', 'Batch no.'), ('manufactured', 'Manufactured'), ('best_before', 'Best before'), ('made_and_tested_by', 'Made and tested by'), ('report_no', 'Report no.'), ('tested_on', 'Tested on')])
 results = ''.join(f'<tr><th scope="row">{r["test"]}</th><td>{r["label"] or "&ndash;"}</td><td>{field(r["result"])}</td></tr>' for r in Q['results'])
 address, care = re.findall(r'<p>((?:Marketed|Customer).*?)</p>', footer, re.S)
-address, care = address.replace('Marketed by', '<b>Marketed by</b><br>', 1), care.replace('Customer care', '<b>Customer care</b>', 1)
-policies = between(footer, '<ul>', '</ul>')
+address = address.replace('Marketed by', '<b>Marketed by</b><br>', 1).replace('Chennai 600 032', 'Chennai&nbsp;600&nbsp;032')
+assert '600&nbsp;032' in address
+tel, mail = re.search(r'href="(tel:[^"]+)">([^<]+)', care).groups(), re.search(r'href="(mailto:[^"]+)">([^<]+)', care).groups()
+# One word each: the row they sit in is the policies.
+policies = ''.join(f'<a href="{u}">{ {"Shipping policy": "Shipping", "Refund policy": "Refunds", "Privacy policy": "Privacy", "Terms of service": "Terms"}[n] }</a>' for u, n in re.findall(r'<a href="([^"]+)">([^<]+)</a>', between(footer, '<ul>', '</ul>')))
+assert policies.count('<a') == 4
 TABS = [('nutrition', 'Nutrition'), ('amino', 'Amino acids'), ('ingredients', 'Ingredients'), ('use', 'How to use'), ('storage', 'Storage, warnings'), ('questions', 'Questions')]
 tabs = ''.join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="{k}" aria-selected="{"true" if i == 0 else "false"}"{"" if i == 0 else " tabindex=-1"}>{t}</button>' for i, (k, t) in enumerate(TABS))
 sheet = lambda k, title, body: f'<div class="sheet" id="{k}" role="tabpanel" aria-labelledby="tab-{k}"><h3>{title}</h3>{body}</div>'
@@ -133,7 +138,16 @@ page = f'''<!doctype html>
 </main>
     <footer class="panel p6" id="contact">
       {head(2, [('Raise your', 0), ('Standard.', 1)])}
-      <div class="foot"><p>{address}</p><p>{care}</p><div><b>Policies</b><ul>{policies}</ul></div></div>
+      <ul class="reach">
+        <li><a href="{SHOP}"><b>Shop WHEY</b><span>Belgian Chocolate, 500&nbsp;g</span>{NE}</a></li>
+        <li><a href="{tel[0]}"><b>Call us</b><span>{tel[1]}</span>{NE}</a></li>
+        <li><a href="{mail[0]}"><b>Email us</b><span>{mail[1]}</span>{NE}</a></li>
+      </ul>
+      <p class="maker">{address}</p>
+      <div class="base">
+        <nav aria-label="Policies">{policies}</nav>
+        <a class="credit" href="https://theglitchlabs.com/" aria-label="Created by gLitCh Labs"><span>Created by</span>{mark()}<span class="gl" aria-hidden="true"><b>gLitCh</b><small>Labs</small></span></a>
+      </div>
     </footer>
   <nav class="dial" aria-label="Story"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/><circle class="arc" cx="22" cy="22" r="20" pathLength="100"/></svg>{''.join(f'<a href="#{k}"><span>{t}</span></a>' for k, t in STOPS)}</nav>
 </div>

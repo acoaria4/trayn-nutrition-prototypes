@@ -56,6 +56,8 @@ the corrected copy arrives, put it in `assets/` and name it in `pdf`; the link t
 
 ## Where things are
 
+- `glitch_mark.py`: the gLitCh Labs mark in the footer credit, drawn from the measured lattice of the studio's own logo; `build-page.py` puts it in the page.
+- The last stop (Contact): three headline links (shop, call, email), the address, then one row with the policies and the credit. Its styles are the last block of `src/style.css`; the ribbon's height behind it is `lift` in `src/world-pack.js`.
 - `src/main.js`: turns the scroll number into `beat` (0 to 7, where 7 is 0). Cut positions and text timing are there.
 - `src/world-*.js`: one file per world. `strands.js`, `pouch.js`, `dust.js` are shared parts. 
   No longer loaded, kept from earlier versions: `world-mix.js`, `world-cocoa.js`, `world-cocoa-live.js`, `film.js`, `aminos.js`, `still-2.webp`, `assets/cocoa/`, `tools/`.

@@ -112,7 +112,7 @@ export async function packWorld({ images, anisotropy, small }) {
 
       // The sweep's own bend, at 52% across and 68% down its frame, is pinned to the pack's foot. It stays when the pack goes.
       const shown = ss(-2.62, -2, q), grow = 1 + 0.22 * leave * (1 - home), sw = (portrait ? 3.5 : 5.6) * s * grow, sh = sw * (images.sweep.naturalHeight / images.sweep.naturalWidth);
-      const stay = leave * (1 - home), lift = stay * viewH * (portrait ? 0.03 : 0.27), aside = portrait ? 0 : stay * viewW * 0.10; // clear of the contact details
+      const stay = leave * (1 - home), lift = stay * viewH * (portrait ? 0.03 : 0.42), aside = portrait ? 0 : stay * viewW * 0.10; // above the links of the last stop
       const follow = q > -0.5 ? out * 0.35 - (1 - intro) * 0.5 : 0;
       sweep.scale.set(sw, sh, 1); sweep.position.set(x + 0.02 * s + aside, base + follow + 0.30 * s + drift + lift, -0.6);
       sweep.material.uniforms.draw.value = shown * intro;
