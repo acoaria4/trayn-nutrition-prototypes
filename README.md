@@ -36,7 +36,7 @@ The authoritative storefront theme is **[`v3/shopify/`](v3/shopify/README.md)**,
 
 `v3/` is a separate static concept showcase; it does not contain the live Shopify catalogue or checkout. Use `v3/shopify/` for future changes to [traynnutrition.com](https://traynnutrition.com/). No `v2/shopify/` folder was found in the available repository history. Do not use the older `traynnutrition-website-v2` project or its `new_website_3` concept as this storefront's baseline.
 
-The sync is on `codex/sync-live-shopify-v3`. V1, V2, the version chooser and deployment workflow were left untouched. Main and public deployments are not updated by this sync branch. Product records, media, availability and policies remain managed in Shopify separately from theme source. Audit fixes have not started.
+The sync is commit `ee1fc3a`, now part of `main`. V1, V2, the version chooser and deployment workflow were left untouched. The sync itself did not update any public deployment. Product records, media, availability and policies remain managed in Shopify separately from theme source. Audit fixes have not started.
 
 ## GitHub Pages collection
 
@@ -50,7 +50,7 @@ To publish another version again, add its install, check and build steps to `.gi
 
 V6 is the YAAS-inspired study for WHEY, YEAST Protein and Radiance. See [local preview and verification instructions](v6/README.md).
 
-The studies remain in `v2/prototypes/openings/`. Each version retains its original README, documentation, dependencies, source, and assets. The recovery branch `codex/before-versioned-layout` preserves the repository before the migration.
+The studies remain in `v2/prototypes/openings/`. Each version retains its original README, documentation, dependencies, source, and assets. Commit `9d74a99` is the repository before the migration.
 
 ## Build and verify
 

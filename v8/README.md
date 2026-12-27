@@ -1,13 +1,13 @@
 # TRAYN V8 · Belgian Chocolate WHEY
 
-V8 is a standalone product experience on `1.4-v8-deep-red`. It includes commit `70f86e6`, the shared baseline of `1.3.1-v7-daily-scoop` and `1.3.2-v8-clean-start`. It presents the approved 500 g Belgian Chocolate pouch, its flavour, nutrition and preparation. The shop links open the existing TRAYN retail product.
+V8 is a standalone product experience in `v8/`, built on commit `70f86e6`. It presents the approved 500 g Belgian Chocolate pouch, its flavour, nutrition and preparation. The shop links open the existing TRAYN retail product.
 
 ## Preview
 
-Clone the V8 branch on the other computer.
+Clone the repository on the other computer.
 
 ```sh
-git clone --branch 1.4-v8-deep-red https://github.com/acoaria4/trayn-nutrition-prototypes.git
+git clone https://github.com/acoaria4/trayn-nutrition-prototypes.git
 cd trayn-nutrition-prototypes
 ```
 
