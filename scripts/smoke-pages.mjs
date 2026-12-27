@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
 const output = path.join(root, 'output/pages-smoke');
 const mode = process.env.PAGES_URL ? 'live' : 'local';
 const report = { mode, url: null, routes: [], checks: [], screenshots: [], errors: [] };
-const routes = ['', 'v1/', 'v2/', 'v3/', 'v4/', 'v4-ritual/', 'v5/', 'v6/', 'v5/proof/', 'v5/a-proof/', 'v5/route-proof/', 'v2/drafts/', 'v2/drafts/quiet.html', 'v2/drafts/tension.html', 'v2/drafts/flavour.html'];
+const routes = ['', 'v1/', 'v2/', 'v3/', 'v4/', 'v4-ritual/', 'v5/', 'v6/', 'v11/', 'v5/proof/', 'v5/a-proof/', 'v5/route-proof/', 'v2/drafts/', 'v2/drafts/quiet.html', 'v2/drafts/tension.html', 'v2/drafts/flavour.html'];
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.glb': 'model/gltf-binary' };
 let server, browser;
 await mkdir(output, { recursive: true });

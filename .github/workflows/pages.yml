@@ -62,6 +62,7 @@ jobs:
           npm --prefix v4-ritual run check
           npm --prefix v5 run check
           npm --prefix v6 run check
+          node --check v11-c/build-dist.mjs
           node --check scripts/assemble-pages.mjs
           node --check scripts/verify-pages.mjs
       - name: Check current campaign and proof motion
@@ -85,6 +86,7 @@ jobs:
           node v4-ritual/scripts/build.mjs
           node v5/scripts/build.mjs
           node v6/scripts/build.mjs
+          node v11-c/build-dist.mjs
           node v5/proof/scripts/build.mjs
           node v5/a-proof/scripts/build.mjs
           node v5/route-proof/scripts/build.mjs

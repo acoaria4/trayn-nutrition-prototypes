@@ -52,7 +52,12 @@ by"; never call these results independent. The PDF is left out because its rows 
 the corrected copy arrives, put it in `assets/` and name it in `pdf`; the link then appears.
 
 **The separate lab test results are still to come.** Until `lab_tests` is filled in from that report, the sheet shows a pink
-"To add" line. Do not publish while it shows.
+"To add" line for review. `build-dist.mjs` leaves it out of the published page and stops if any other "To add" remains.
+
+## Publishing
+
+`node build-dist.mjs` writes `dist/` with only the files the page loads. The GitHub Pages workflow runs it on every push to `main`
+and serves it at `/v11/`.
 
 ## Where things are
 
