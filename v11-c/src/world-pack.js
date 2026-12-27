@@ -6,12 +6,12 @@ import { createPouch } from './pouch.js';
 import { createStrands } from './strands.js';
 import { createDust } from './dust.js';
 
-const map = (img, srgb = true) => { const t = new THREE.Texture(img); Object.assign(t, { colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace, minFilter: THREE.LinearMipmapLinearFilter, needsUpdate: true }); return t; };
+const map = (img, srgb = true) => { const t = new THREE.Texture(img); Object.assign(t, { flipY: false, colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace, minFilter: THREE.LinearMipmapLinearFilter, needsUpdate: true }); return t; };
 
 // Drawn before the pack: three.js sorts anything flagged `transparent` after opaque meshes.
 const BEHIND = { transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false, depthTest: false };
 
-export async function packWorld({ images, anisotropy, small }) {
+export function packWorld({ images, anisotropy, small }) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, 0.1, 60);
 
   const back = new THREE.ShaderMaterial({
@@ -24,7 +24,7 @@ export async function packWorld({ images, anisotropy, small }) {
       vec2 p=(vUv-focus)*vec2(aspect,1.);
       // The foil is thrown far out of focus so it reads as a room, not as a picture.
       vec2 f=(vUv-.5)*vec2(min(1.,aspect/1.78),1.)*.8+.5+vec2(turn*.06,0.);
-      float sheet=dot(textureLod(foil,f,4.6).rgb,vec3(.4));
+      float sheet=dot(textureLod(foil,vec2(f.x,1.-f.y),4.6).rgb,vec3(.4));
       float smoke=fbm(p*1.5+vec2(time*.02,-time*.035)+fbm(p*2.3-time*.02)*1.2);
       float red=exp(-dot(p-vec2(.34,.12),p-vec2(.34,.12))*2.6);
       float steel=exp(-dot(p-vec2(-.62,.3),p-vec2(-.62,.3))*2.2);
@@ -55,11 +55,11 @@ export async function packWorld({ images, anisotropy, small }) {
     uniforms: { map: { value: map(images.sweep) }, draw: { value: 1 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: /* glsl */`uniform sampler2D map; uniform float draw; varying vec2 vUv;
-    void main(){ vec4 t=texture2D(map,vUv); float a=t.a*smoothstep(0.,.12,draw*1.15-vUv.x)*smoothstep(0.,.13,vUv.y)*smoothstep(1.,.93,vUv.y); gl_FragColor=vec4(t.rgb,a); }`,
+    void main(){ vec4 t=texture2D(map,vec2(vUv.x,1.-vUv.y)); float a=t.a*smoothstep(0.,.12,draw*1.15-vUv.x)*smoothstep(0.,.13,vUv.y)*smoothstep(1.,.93,vUv.y); gl_FragColor=vec4(t.rgb,a); }`,
   }));
   sweep.renderOrder = -3; scene.add(sweep);
 
-  const pouch = await createPouch(images.front, images.back, anisotropy);
+  const pouch = createPouch(images.front, anisotropy);
   const pack = new THREE.Group(); pack.add(pouch.group); scene.add(pack);
 
   // Loose filaments follow the sweep behind the pack. They never cross the print.
@@ -89,6 +89,7 @@ export async function packWorld({ images, anisotropy, small }) {
     },
     // q: 0 at rest in the opening, 1 a stop later. Before it, -3 label, -2 buy, -1 contact.
     update({ time, q, pointer, intro }) {
+      const rise = portrait ? 0.07 : 0.5; // on a phone the copy stands right under the pack
       const dist = portrait ? 8.2 : 6.1, out = ss(0.08, 0.86, q);
       const viewH = 2 * dist * Math.tan((camera.fov * Math.PI) / 360), viewW = viewH * aspect;
       const turn = ss(-2.94, -2.06, q), leave = ss(-1.95, -1.1, q), home = ss(-0.92, -0.04, q);
@@ -102,7 +103,7 @@ export async function packWorld({ images, anisotropy, small }) {
       // It shows its label, turns to face the buyer, leaves upwards, and comes back from below.
       let y = base + leave * (1 - (home > 0 ? 1 : 0)) * 1.3 * viewH - (home > 0 ? (1 - home) * 1.3 * viewH : 0), ry, rx = 0, rz = -0.05 + 0.03 * out;
       if (q < -1) ry = mix(-Math.PI + 0.24 - 0.5 * ss(-3, -3.64, q), -0.2, turn) + leave * 1.5; else ry = mix(-1.7, -0.16, home) + 0.5 * out;
-      y += out * 0.35 - (1 - intro) * 0.5; ry -= (1 - intro) * 1.1;
+      y += out * 0.35 - (1 - intro) * rise; ry -= (1 - intro) * 1.1;
       if (pouch.group.parent !== pack) pack.add(pouch.group); // the 0 g scene borrows it
       const drift = Math.sin(time * 0.55) * 0.02;
       pack.position.set(x, y + drift, 0); pack.scale.setScalar(s);
@@ -111,9 +112,9 @@ export async function packWorld({ images, anisotropy, small }) {
       camera.position.set(pointer.x * 0.12, pointer.y * 0.08, dist - out * 1.1); camera.lookAt(0, 0, 0);
 
       // The sweep's own bend, at 52% across and 68% down its frame, is pinned to the pack's foot. It stays when the pack goes.
-      const shown = ss(-2.62, -2, q), grow = 1 + 0.22 * leave * (1 - home), sw = (portrait ? 3.5 : 5.6) * s * grow, sh = sw * (images.sweep.naturalHeight / images.sweep.naturalWidth);
+      const shown = ss(-2.62, -2, q), grow = 1 + 0.22 * leave * (1 - home), sw = (portrait ? 3.5 : 5.6) * s * grow, sh = sw * (images.sweep.height / images.sweep.width);
       const stay = leave * (1 - home), lift = stay * viewH * (portrait ? 0.03 : 0.42), aside = portrait ? 0 : stay * viewW * 0.10; // above the links of the last stop
-      const follow = q > -0.5 ? out * 0.35 - (1 - intro) * 0.5 : 0;
+      const follow = q > -0.5 ? out * 0.35 - (1 - intro) * rise : 0;
       sweep.scale.set(sw, sh, 1); sweep.position.set(x + 0.02 * s + aside, base + follow + 0.30 * s + drift + lift, -0.6);
       sweep.material.uniforms.draw.value = shown * intro;
       strands.position.set(x + aside, base + follow + drift + lift, 0); strands.scale.setScalar(s * grow); strands.rotation.y = pointer.x * 0.1 + out * 0.8;

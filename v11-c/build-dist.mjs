@@ -13,7 +13,7 @@ const files = new Set(['vendor/three.js', 'vendor/THREE-LICENSE.txt', 'assets/fo
   ...['front', 'back', 'foil', 'sweep', 'mark-height'].map((n) => `assets/${n}.webp`)]), queue = [];
 const add = (from, ref) => { const p = relative(root, resolve(root, dirname(from), ref.split(/[?#]/)[0])).split(sep).join('/'); assert.ok(!p.startsWith('..'), `Outside the page: ${ref}`); if (!files.has(p)) { files.add(p); queue.push(p); } };
 for (const [, ref] of html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g)) add('index.html', ref);
-for (const n of ['world-pack', 'world-chain', 'world-bar', 'world-zero', 'cut']) add('index.html', `./src/${n}.js`);
+for (const n of ['world-pack', 'world-chain', 'world-bar', 'world-nought', 'cut']) add('index.html', `./src/${n}.js`);
 while (queue.length) {
   const p = queue.pop(); if (!/\.(js|css)$/.test(p) || p.startsWith('vendor/')) continue;
   const text = await readFile(join(root, p), 'utf8');

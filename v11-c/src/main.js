@@ -4,6 +4,7 @@ import { ss, clamp01, mix } from './glsl.js';
 import { createLabel } from './label.js';
 import { createScroll } from './scroll.js';
 import { createDial } from './dial.js';
+import { picture } from './picture.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, live = root.classList.contains('live');
@@ -22,20 +23,29 @@ const still = (why) => { root.className = ''; if (why) console.warn('TRAYN: show
 if (live) start().catch(still);
 
 async function start() {
-  const THREE = await import('three');
   const canvas = $('#stage'), stage = $('.stage'), panels = $$('.panel');
+  // The opening is its own loading screen. The page already shows its headline as an outline; --load fills it as the
+  // parts of the first picture arrive. Everything the opening does not show is fetched and prepared after it has begun.
+  let parts = 0; const got = (p) => p.then((v) => { root.style.setProperty('--load', (++parts / 6).toFixed(3)); return v; });
+  const fonts = got(document.fonts.load('800 100px Barlow')), code = got(Promise.all([import('three'), import('./world-pack.js'), import('./cut.js')]));
+  const pictures = Promise.all(['front.webp', 'foil.webp', 'sweep.webp'].map((n) => got(picture(n))));
+  const later = pictures.then(() => ({ back: picture('back.webp'), mark: picture('mark-height.webp') })); later.then((l) => Promise.all([l.back, l.mark])).catch(() => {});
+  // Draw every panel once under a cover: a browser's first drawing of outlined type is slow, and would land mid-swipe.
+  const warmed = fonts.then(async () => { root.classList.add('warm'); for (let i = 0; i < 3; i++) await new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 120); }); root.classList.remove('warm'); });
+
+  const [THREE, { packWorld }, { createCut }] = await code;
   const small = matchMedia('(max-width: 759px), (pointer: coarse)').matches;
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { return still(e); }
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.autoClear = true;
 
-  const load = async (name) => { const i = new Image(); i.src = new URL(`../assets/${name}`, import.meta.url); await i.decode(); return i; };
-  const [front, back, foil, sweep, markImage] = await Promise.all(['front.webp', 'back.webp', 'foil.webp', 'sweep.webp', 'mark-height.webp'].map(load));
-  await document.fonts.load('800 100px Barlow');
-  const [{ packWorld }, { chainWorld }, { barWorld }, { zeroWorld }, { createCut }] = await Promise.all(['world-pack', 'world-chain', 'world-bar', 'world-zero', 'cut'].map((f) => import(`./${f}.js`)));
-  const pack = await packWorld({ images: { front, back, foil, sweep }, anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()), small });
-  const chain = chainWorld({ small }), bar = barWorld({ small, markImage }), zero = zeroWorld({ small, pouch: pack.pouch }), cut = createCut();
-  const worlds = [pack, chain, bar, zero];
+  const [front, foil, sweep] = await pictures; await fonts;
+  const pack = packWorld({ images: { front, foil, sweep }, anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()), small }), cut = createCut();
+  const worlds = [pack, null, null, null];
+  const make = [null,
+    async () => (await import('./world-chain.js')).chainWorld({ small }),
+    async () => (await import('./world-bar.js')).barWorld({ small, markImage: await (await later).mark }),
+    async () => (await import('./world-nought.js')).noughtWorld({ small, sweep })];
   const target = () => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: small ? 2 : 4 });
   const A = target(), B = target();
 
@@ -60,6 +70,12 @@ async function start() {
     h1.style.transform = old; titleMap.dispose(); titleMap.needsUpdate = true; pack.title.uniforms.map.value = titleMap;
   }
 
+  // On an upright screen each picture takes the room its copy leaves above it. offsetTop ignores the arrival motion.
+  const top = (p) => [...p.children].find((e) => e.offsetHeight && getComputedStyle(e).position !== 'absolute').offsetTop / H;
+  const fit = (i) => {
+    worlds[i].resize(W, H, renderer.getPixelRatio());
+    worlds[i].setRoom(i ? top(panels[i]) : { buy: top(panels[5]), contact: top(panels[6]), from: (h1.offsetTop + h1.offsetHeight) / H, to: $('.intro').offsetTop / H });
+  };
   let W = 0, H = 0, quality = 1;
   function resize(force) {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -67,11 +83,7 @@ async function start() {
     W = w; H = h; const dpr = Math.min(devicePixelRatio || 1, small ? 2 : 1.75) * quality;
     renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
     A.setSize(Math.round(w * dpr), Math.round(h * dpr)); B.setSize(A.width, A.height);
-    worlds.forEach((o) => o.resize(w, h, dpr)); cut.u.aspect.value = w / h; drawTitle(w, h, dpr);
-    // On an upright screen each picture takes the room its copy leaves above it. offsetTop ignores the arrival motion.
-    const top = (p) => [...p.children].find((e) => e.offsetHeight && getComputedStyle(e).position !== 'absolute').offsetTop / h;
-    pack.setRoom({ buy: top(panels[5]), contact: top(panels[6]), from: (h1.offsetTop + h1.offsetHeight) / h, to: $('.intro').offsetTop / h });
-    chain.setRoom(top(panels[1])); bar.setRoom(top(panels[2])); zero.setRoom(top(panels[3]));
+    worlds.forEach((o, i) => o && fit(i)); cut.u.aspect.value = w / h; drawTitle(w, h, dpr);
   }
   addEventListener('resize', () => resize());
 
@@ -117,9 +129,10 @@ async function start() {
   const CUTS = [0.34, 1.36, 2.36, 3.36], LEN = 0.48;
   const local = (b, i) => { const from = CUTS[i - 1]; return b < i ? (b - from) / (i - from) : 1 + (b - i) / (CUTS[i] + LEN - i); };
   function pose(i, b, time, intro) { if (i) worlds[i].update({ time, local: local(b, i), pointer }); else pack.update({ time, q: b > 3 ? b - N : b, pointer, intro }); }
+  // Which world a beat shows, which one is cutting in, and how far.
+  function shot(b) { let k = CUTS.findIndex((c) => b < c + LEN); if (k < 0) k = 0; return { k, next: (k + 1) % 4, t: b < CUTS[3] + LEN ? clamp01((b - CUTS[k]) / LEN) : 0 }; }
   function render(b, time, intro) {
-    let k = CUTS.findIndex((c) => b < c + LEN); if (k < 0) k = 0;
-    const t = b < CUTS[3] + LEN ? clamp01((b - CUTS[k]) / LEN) : 0, next = (k + 1) % 4;
+    const { k, next, t } = shot(b);
     pose(k, b, time, intro); renderer.setRenderTarget(A); renderer.render(worlds[k].scene, worlds[k].camera);
     if (t > 0) { pose(next, b, time, intro); renderer.setRenderTarget(B); renderer.render(worlds[next].scene, worlds[next].camera); }
     cut.u.a.value = A.texture; cut.u.b.value = B.texture; cut.u.cut.value = t; cut.u.time.value = time;
@@ -128,8 +141,20 @@ async function start() {
 
   let beat = 0, last = performance.now(), clock = 0, slow = 0, fast = 0, born = 0, running = true;
   resize(true); const first = stopOf(document.getElementById(location.hash.slice(1))); if (first > 0) scroll.jump(first); beat = scroll.wrap(scroll.pos);
-  // Compile every shader before the first scroll, so no cut stutters while a program links.
-  for (const b of [0, 1, 2, 3]) render(b, 0, 1);
+  // Each world is made, its shaders compiled off the main thread and drawn once unseen, so no cut stutters. BACK is the printed back.
+  const BACK = 4, done = new Set(), jobs = [];
+  const compile = (scene, camera, into) => { renderer.setRenderTarget(into); const p = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); return p; };
+  const rest = () => new Promise((r) => setTimeout(r, 40)); // let a few frames through between two pieces of work
+  const prepare = (n) => (jobs[n] ??= (async () => {
+    if (n === BACK) { const map = pack.pouch.setBack(await (await later).back); await rest(); renderer.initTexture(map); }
+    else {
+      if (n) { worlds[n] = await make[n](); fit(n); await rest(); }
+      await compile(worlds[n].scene, worlds[n].camera, A); if (!n) await compile(cut.scene, cut.camera, null);
+      pose(n, n, 0, 1); renderer.setRenderTarget(B); renderer.render(worlds[n].scene, worlds[n].camera); renderer.setRenderTarget(null);
+    }
+    done.add(n); await rest();
+  })());
+  const needs = (b) => { const { k, next, t } = shot(b); return [k, ...(t > 0 ? [next] : []), ...(b > 2.8 && b < 5.1 ? [BACK] : [])]; };
 
   const query = new URLSearchParams(location.search), held = query.has('beat') ? Number(query.get('beat')) : null;
   function frame(now) {
@@ -137,7 +162,9 @@ async function start() {
     const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now;
     if (document.hidden) return;
     clock += dt; born += dt;
-    beat = held !== null ? scroll.wrap(held) : scroll.wrap(scroll.tick(dt));
+    // Someone quicker than the preparation waits at the edge of the cut, and goes on by themselves.
+    const from = scroll.pos; if (held === null) { scroll.tick(dt); if (done.size < 5 && !needs(scroll.wrap(scroll.pos)).every((n) => done.has(n))) scroll.pin(from); }
+    beat = scroll.wrap(held ?? scroll.pos);
     if (!spin.held && (spin.wait -= dt) < 0) spin.to = Math.round(spin.to / (Math.PI * 2)) * Math.PI * 2;
     spin.at += (spin.to - spin.at) * (1 - Math.exp(-dt * (spin.held || spin.wait > 0 ? 14 : 3.2)));
     if (!spin.held && spin.wait < 0 && Math.abs(spin.at - spin.to) < 0.001) spin.at = spin.to = 0;
@@ -149,10 +176,12 @@ async function start() {
     render(beat, clock, intro); text(beat); dial(held !== null ? held : scroll.pos);
     stage.dataset.beat = beat.toFixed(3);
     // A machine that cannot keep up gets fewer pixels, not fewer frames.
-    if (raw < 200 && born > 2) { slow = raw > 24 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 30 && quality > 0.55 && !query.has('beat')) { quality -= 0.15; slow = 0; resize(true); } }
+    if (raw < 200 && born > 2 && done.size === 5) { slow = raw > 24 ? slow + 1 : Math.max(0, slow - 0.5); if (slow > 30 && quality > 0.55 && !query.has('beat')) { quality -= 0.15; slow = 0; resize(true); } }
   }
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); still('graphics context lost'); });
-  // Draw every panel once under a cover: a browser's first drawing of outlined type is slow, and would land mid-swipe.
-  root.classList.add('warm'); for (let i = 0; i < 3; i++) await new Promise((r) => { requestAnimationFrame(r); setTimeout(r, 120); });
-  root.classList.remove('warm', 'wait'); requestAnimationFrame((t) => { last = t; frame(t); });
+  const order = [0, 1, 2, BACK, 3];
+  if (held !== null) for (const n of order) await prepare(n); else for (const n of new Set([0, ...needs(beat)])) await prepare(n);
+  await warmed; root.style.setProperty('--load', 1); text(beat); dial(scroll.pos); root.classList.remove('wait');
+  requestAnimationFrame((t) => { last = t; frame(t); });
+  for (const n of order) await prepare(n); // the rest, in the order they are met
 }

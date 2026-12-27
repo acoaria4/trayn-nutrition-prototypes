@@ -41,7 +41,17 @@ assert policies.count('<a') == 4
 TABS = [('nutrition', 'Nutrition'), ('amino', 'Amino acids'), ('ingredients', 'Ingredients'), ('use', 'How to use'), ('storage', 'Storage, warnings'), ('questions', 'Questions')]
 tabs = ''.join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="{k}" aria-selected="{"true" if i == 0 else "false"}"{"" if i == 0 else " tabindex=-1"}>{t}</button>' for i, (k, t) in enumerate(TABS))
 sheet = lambda k, title, body: f'<div class="sheet" id="{k}" role="tabpanel" aria-labelledby="tab-{k}"><h3>{title}</h3>{body}</div>'
+# The ingredients at Flavour, in the label's order. INS numbers get their names; sucralose is named on the label itself.
+INSIDE = [('Whey protein concentrate', ''), ('Cocoa powder', 'Alkalized'), ('Stabilizer', 'Xanthan gum, INS 415'), ('Sweetener', 'Sucralose, INS 955'), ('Edible salt', ''), ('Flavour', 'Chocolate')]
+assert re.sub(r'\s+', ' ', re.sub('<[^>]*>', '', ingredients)).strip().startswith('Whey protein concentrate, cocoa powder (alkalized), stabilizer (INS 415), sweetener (INS 955), edible salt, flavour (chocolate).')
+inside = ''.join(f'<li><span>{n}</span>{f"<small>{d}</small>" if d else ""}</li>' for n, d in INSIDE)
+# What the maker found in this batch. The figures come from quality.json.
+row = {r['test']: r for r in Q['results']}
+found = ''.join(f'<div><dt>{n}</dt><dd>{row[k]["result"].replace(" ", "&nbsp;")}</dd><dd class="was">Label {row[k]["label"].replace(" ", "&nbsp;")}</dd></div>' for k, n in [('Protein (dry basis)', 'Protein (dry basis)'), ('Total fat', 'Total fat'), ('Carbohydrate', 'Carbohydrate')])
 STOPS = [('top', 'Pack'), ('protein', 'Protein'), ('flavour', 'Flavour'), ('quality', 'Quality'), ('label', 'Label'), ('buy', 'Buy'), ('contact', 'Contact')]
+# What the opening loads, asked for at once instead of one after the other. Only for the version with motion.
+PRE_JS = ' '.join(['./vendor/three.js'] + [f'./src/{n}.js' for n in ('glsl', 'label', 'scroll', 'dial', 'picture', 'world-pack', 'cut', 'pouch', 'strands', 'dust')])
+PRE_IMG = './assets/front.webp ./assets/foil.webp ./assets/sweep.webp'
 SHOP = 'https://traynnutrition.com/products/trayn-whey-rich-chocolate'
 NE = '<svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M3.5 12.5 12 4M4 4h8v8"/></svg>'
 def head(level, lines, id_=''):
@@ -58,10 +68,9 @@ page = f'''<!doctype html>
 <meta name="theme-color" content="#090909">
 <link rel="icon" href="./assets/favicon.png" type="image/png">
 <link rel="preload" href="./assets/fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./assets/front.webp" as="image">
 <link rel="stylesheet" href="./src/style.css">
 <script type="importmap">{{"imports":{{"three":"./vendor/three.js"}}}}</script>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]still/.test(location.search))document.documentElement.className='live wait'</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]still/.test(location.search)){{document.documentElement.className='live wait'+(location.hash.length>1&&location.hash!='#top'?' deep':'');for(const [r,l] of [['modulepreload','{PRE_JS}'],['preload','{PRE_IMG}']])for(const h of l.split(' ')){{const e=document.createElement('link');e.rel=r;if(r=='preload'){{e.as='fetch';e.crossOrigin=''}}e.href=h;document.head.append(e)}}}}</script>
 <script type="module" src="./src/main.js"></script>
 </head>
 <body>
@@ -95,14 +104,19 @@ page = f'''<!doctype html>
     <section class="panel p2" id="flavour">
       <p class="eyebrow"><b>02</b> / The flavour</p>
       {head(2, [('Belgian', 0), ('Chocolate.', 0)])}
-      <p>Whey protein concentrate with alkalized cocoa powder and chocolate flavour.</p>
+      <div class="inside"><h3>What&rsquo;s in it</h3><ul>{inside}</ul><p class="fine">Contains milk. <a href="#ingredients">See the ingredients label</a></p></div>
     </section>
 
     <section class="panel p3" id="quality">
       <p class="eyebrow"><b>03</b> / The quality</p>
       {head(2, [('0 g added', 1), ('Sugar.', 0)])}
-      <ul class="claims"><li>100% whey protein</li><li>Gluten-free</li><li>50&nbsp;mg digestive enzymes</li><li>FSSAI licensed</li></ul>
-      <button type="button" class="report" id="open-coa"><span><b>Certificate of analysis</b>Batch {Q["batch"]}, tested {Q["tested_on"]}</span>{NE}</button>
+      <ul class="claims"><li>100% whey protein</li><li>Gluten-free</li><li>50&nbsp;mg digestive enzymes</li><li>Sweetened with sucralose</li></ul>
+      <div class="tested">
+        <h3>This batch. <span class="red">Tested.</span></h3>
+        <p class="who">Batch {Q["batch"]}, tested {Q["tested_on"].replace(" ", "&nbsp;")} by its maker, {Q["made_and_tested_by"].replace("Private Limited", "Private&nbsp;Limited")}.</p>
+        <dl>{found}</dl>
+        <div class="foot"><p class="fine">Found in 100&nbsp;g</p><button type="button" class="report" id="open-coa"><b>See the certificate</b>{NE}</button></div>
+      </div>
     </section>
 
     <section class="panel p4" id="label" aria-labelledby="h-label">

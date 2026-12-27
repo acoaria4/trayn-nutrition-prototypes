@@ -1,6 +1,6 @@
 # TRAYN V11: Inside one scoop
 
-A scroll-driven story for TRAYN WHEY, Belgian Chocolate. Local prototype, not published.
+A scroll-driven story for TRAYN WHEY, Belgian Chocolate. Published at https://acoaria4.github.io/trayn-nutrition-prototypes/v11/
 
     node preview.mjs          http://127.0.0.1:4191/
     node preview.mjs phone    also prints an address for a phone on the same Wi-Fi
@@ -17,8 +17,8 @@ copy, transition and scroll control are TRAYN's own.
 | --- | --- | --- |
 | 0 Pack | The pack in red haze, the headline standing behind it | Fuel your potential. |
 | 1 Protein | A coil of protein strands between the headline and the list | 23 g protein per heaped scoop, dry basis; all 17 amino acids with their grams |
-| 2 Flavour | A tablet of dark chocolate, each square moulded with the TRAYN mark; a ripple runs through and squares snap free | Belgian Chocolate. |
-| 3 Quality | The pack inside a nought turned from steel, strands winding round it | 0 g added sugar, the claims printed on the pack, and the batch certificate of analysis |
+| 2 Flavour | A tablet of dark chocolate, each square moulded with the TRAYN mark; a ripple runs through and squares snap free | Belgian Chocolate, and what is in it |
+| 3 Quality | The headline font's own nought in brushed metal, with the pack's sweep passing through it | 0 g added sugar and the label's claims; then, under a red line, what was found in this batch, and the certificate |
 | 4 Label | The back of the pack beside six tabs: nutrition, amino acids, ingredients, use, storage and warnings, questions | Know your pack. |
 | 5 Buy | The pack turns to its front | Get built. Price and Shop |
 | 6 Contact | The pack leaves upwards, the sweep stays | Raise your standard. Address, care, policies |
@@ -44,6 +44,14 @@ Upright screens (narrower than 95:100) get their own layout; the rules are the l
 - Tilting moves the light only where no permission box is needed: Android, over https. iPhones do not get it.
 - Up to 2 pixels per point, dropping by itself if the phone cannot keep up.
 
+## How it opens
+
+There is no loading screen: the opening is one. The headline is in the page as an outline and fills (`--load`) as the parts of the
+first picture arrive. Only the pack scene is needed to begin. `prepare()` in `src/main.js` then readies the other scenes and the
+printed back one at a time, off the main thread where the browser allows. Someone who scrolls ahead of it waits at the edge of the
+cut (`needs()`, `scroll.pin`). `src/picture.js` decodes the pictures in the background; they are stored top row first.
+A link to another stop loads behind that stop's headline. If anything fails to load, the page without motion takes over.
+
 ## The batch certificate
 
 `quality.json` holds GMN's certificate of analysis for batch TBC586 (report GMN/26/586), shown at Quality as a page. For a new
@@ -65,7 +73,7 @@ and serves it at `/v11/`.
 - The last stop (Contact): three headline links (shop, call, email), the address, then one row with the policies and the credit. Its styles are the last block of `src/style.css`; the ribbon's height behind it is `lift` in `src/world-pack.js`.
 - `src/main.js`: turns the scroll number into `beat` (0 to 7, where 7 is 0). Cut positions and text timing are there.
 - `src/world-*.js`: one file per world. `strands.js`, `pouch.js`, `dust.js` are shared parts. 
-  No longer loaded, kept from earlier versions: `world-mix.js`, `world-cocoa.js`, `world-cocoa-live.js`, `film.js`, `aminos.js`, `still-2.webp`, `assets/cocoa/`, `tools/`.
+  No longer loaded, kept from earlier versions: `world-mix.js`, `world-cocoa.js`, `world-cocoa-live.js`, `world-zero.js`, `film.js`, `aminos.js`, `still-2.webp`, `still-4.webp`, `assets/cocoa/`, `tools/`.
 - `src/label.js`: the tabs.
 - `build-page.py` writes `index.html`, taking the label, questions and footer from `v10-claude/index.html`. Edit copy here, not in `index.html`.
 - `?beat=2.5` holds one moment. `?still` shows the version without motion, which reduced-motion visitors get: an ordinary scrolling page.
@@ -84,6 +92,16 @@ Masters are in `output/v11-cocoa/` (ignored by git), the encoded frames in `asse
 ## Assets
 
 Pack front, back, label, logo, foil and fonts are copied unchanged from V10. `sweep.webp` is the last frame of V10's
-Blender slipstream. `still-1`, `3` and `4.webp` are captures of these worlds. `mark-height.webp` is
-the TRAYN mark from the logo as a height map, for the mould. The strands, the chocolate and the steel nought are drawn live in code. They are illustrations: the product is a powder.
+Blender slipstream. `still-1`, `still-3` and `still-4b.webp` are captures of the strands, the chocolate and the nought, for the page without motion. `mark-height.webp` is
+the TRAYN mark from the logo as a height map, for the mould. The strands, the chocolate and the metal nought are drawn live in code. They are illustrations: the product is a powder.
 No Higgsfield credits were used.
+
+## Flavour and Quality (27 December 2026)
+
+- **Merging Protein and Flavour was tried and rejected.** A single chocolate bar carried the amino acids; the owner found it worse than the two
+  scenes it replaced, so both are back unchanged. It is kept in `output/v11-c-six-stops-20261227/`.
+- **What's in it.** The six rows at Flavour follow the label's ingredients in the label's order; `build-page.py` stops if that text changes.
+  Do not write "six ingredients" as a claim: the label's nutrition table also gives 50 mg digestive enzymes, which its ingredients leave out.
+- **0 g added sugar** is a label claim, and the product is sweetened with sucralose, so the page says both together.
+- **Tested, and not tested.** GMN's certificate covers protein, fat, carbohydrate, moisture and ash, not added sugar. Keep the red line between
+  the claims and the tested figures, unless the coming lab report tests sugar.

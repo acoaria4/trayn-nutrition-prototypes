@@ -9,10 +9,9 @@
 <meta name="theme-color" content="#090909">
 <link rel="icon" href="./assets/favicon.png" type="image/png">
 <link rel="preload" href="./assets/fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./assets/front.webp" as="image">
 <link rel="stylesheet" href="./src/style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three.js"}}</script>
-<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]still/.test(location.search))document.documentElement.className='live wait'</script>
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/[?&]still/.test(location.search)){document.documentElement.className='live wait'+(location.hash.length>1&&location.hash!='#top'?' deep':'');for(const [r,l] of [['modulepreload','./vendor/three.js ./src/glsl.js ./src/label.js ./src/scroll.js ./src/dial.js ./src/picture.js ./src/world-pack.js ./src/cut.js ./src/pouch.js ./src/strands.js ./src/dust.js'],['preload','./assets/front.webp ./assets/foil.webp ./assets/sweep.webp']])for(const h of l.split(' ')){const e=document.createElement('link');e.rel=r;if(r=='preload'){e.as='fetch';e.crossOrigin=''}e.href=h;document.head.append(e)}}</script>
 <script type="module" src="./src/main.js"></script>
 </head>
 <body>
@@ -46,14 +45,19 @@
     <section class="panel p2" id="flavour">
       <p class="eyebrow"><b>02</b> / The flavour</p>
       <h2 class="big"><span class="ln" data-t="Belgian">Belgian</span> <span class="ln" data-t="Chocolate.">Chocolate.</span></h2>
-      <p>Whey protein concentrate with alkalized cocoa powder and chocolate flavour.</p>
+      <div class="inside"><h3>What&rsquo;s in it</h3><ul><li><span>Whey protein concentrate</span></li><li><span>Cocoa powder</span><small>Alkalized</small></li><li><span>Stabilizer</span><small>Xanthan gum, INS 415</small></li><li><span>Sweetener</span><small>Sucralose, INS 955</small></li><li><span>Edible salt</span></li><li><span>Flavour</span><small>Chocolate</small></li></ul><p class="fine">Contains milk. <a href="#ingredients">See the ingredients label</a></p></div>
     </section>
 
     <section class="panel p3" id="quality">
       <p class="eyebrow"><b>03</b> / The quality</p>
       <h2 class="big"><span class="ln red" data-t="0 g added">0 g added</span> <span class="ln" data-t="Sugar.">Sugar.</span></h2>
-      <ul class="claims"><li>100% whey protein</li><li>Gluten-free</li><li>50&nbsp;mg digestive enzymes</li><li>FSSAI licensed</li></ul>
-      <button type="button" class="report" id="open-coa"><span><b>Certificate of analysis</b>Batch TBC586, tested 4 December 2026</span><svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M3.5 12.5 12 4M4 4h8v8"/></svg></button>
+      <ul class="claims"><li>100% whey protein</li><li>Gluten-free</li><li>50&nbsp;mg digestive enzymes</li><li>Sweetened with sucralose</li></ul>
+      <div class="tested">
+        <h3>This batch. <span class="red">Tested.</span></h3>
+        <p class="who">Batch TBC586, tested 4&nbsp;December&nbsp;2026 by its maker, GMN Healthcare Private&nbsp;Limited.</p>
+        <dl><div><dt>Protein (dry basis)</dt><dd>69.6&nbsp;g</dd><dd class="was">Label 69.0&nbsp;g</dd></div><div><dt>Total fat</dt><dd>6.20&nbsp;g</dd><dd class="was">Label 6.0&nbsp;g</dd></div><div><dt>Carbohydrate</dt><dd>17.8&nbsp;g</dd><dd class="was">Label 18.0&nbsp;g</dd></div></dl>
+        <div class="foot"><p class="fine">Found in 100&nbsp;g</p><button type="button" class="report" id="open-coa"><b>See the certificate</b><svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M3.5 12.5 12 4M4 4h8v8"/></svg></button></div>
+      </div>
     </section>
 
     <section class="panel p4" id="label" aria-labelledby="h-label">

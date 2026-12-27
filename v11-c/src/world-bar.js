@@ -11,12 +11,12 @@ float relief(vec2 p){
   float d=edge(p), t=clamp((d-.012)/.125,0.,1.);
   float h=${RISE.toFixed(2)}*mix(t,t*t*(3.-2.*t),.55);              // the slope of the mould, softened at both ends
   h-=.013*smoothstep(.155,.195,d);                                   // a shallow tray for the mark
-  return h+.042*texture2D(mark,vec2(p.x,-p.y)/.80+.5).r;
+  return h+.042*texture2D(mark,p.xy/.80+.5).r;
 }`;
 
 export function barWorld({ small, markImage }) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
-  const mark = new THREE.Texture(markImage); Object.assign(mark, { minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8, needsUpdate: true });
+  const mark = new THREE.Texture(markImage); Object.assign(mark, { flipY: false, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8, needsUpdate: true });
   const u = { mark: { value: mark }, time: { value: 0 }, sway: { value: new THREE.Vector2() }, far: { value: 9 }, eye: { value: new THREE.Vector2(1, 1) }, dim: { value: 0 } };
   const back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthWrite: false, depthTest: false, uniforms: {}, vertexShader: screenVertex, fragmentShader: 'void main(){ gl_FragColor=vec4(.0030,.0014,.0010,1.); }' }));
   back.renderOrder = -10; back.frustumCulled = false; scene.add(back);
@@ -69,7 +69,7 @@ export function barWorld({ small, markImage }) {
         float e=.00105*length(cameraPosition-vP), h=relief(vQ); n=normalize(vec3((h-relief(vQ+vec2(e,0.)))/e,1.,(h-relief(vQ+vec2(0.,e)))/e));
         // Moulded chocolate is never quite flat.
         vec2 w=vQ*3.+vSeed*50.; n.xz+=(vec2(vnoise(w),vnoise(w+9.))-.5)*.035; n=normalize(n);
-        ao=mix(.22,1.,smoothstep(-.005,.15,edge(vQ))); matt=-.45*texture2D(mark,vec2(vQ.x,-vQ.y)/.80+.5).r; // the raised mark takes the best polish
+        ao=mix(.22,1.,smoothstep(-.005,.15,edge(vQ))); matt=-.45*texture2D(mark,vQ.xy/.80+.5).r; // the raised mark takes the best polish
       }
       // Neighbours standing higher hold the light off.
       vec4 d=vec4(.5-vQ.x,.5+vQ.x,.5-vQ.y,.5+vQ.y), s=clamp(vNear*1.5,0.,1.)*exp(-d*2.6);

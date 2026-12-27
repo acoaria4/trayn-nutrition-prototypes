@@ -49,6 +49,8 @@ export function createScroll({ stops, element, busy = () => false, turn = null }
   return {
     N, wrap, visit, step, get pos() { return pos; }, get moving() { return Math.abs(goal - pos) > 0.002 || Math.abs(vel) > 0.004; },
     jump(v) { pos = goal = v; vel = 0; settled = true; },
+    // Wait here, but remember where the visitor was going.
+    pin(v) { pos = v; vel = 0; },
     // The dial takes hold, drags, and lets go.
     hold() { held = true; goal = pos; settled = false; }, drag(d) { push(d); idle = -1e9; }, release() { held = false; goal = Math.round(goal); want = 3.6; settled = true; },
     tick(dt) {

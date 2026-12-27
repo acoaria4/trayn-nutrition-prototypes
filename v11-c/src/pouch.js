@@ -8,7 +8,7 @@ const COLS = 48, ROWS = 80;
 
 function measure(img) {
   const c = document.createElement('canvas');
-  c.width = 420; c.height = Math.round((420 * img.naturalHeight) / img.naturalWidth);
+  c.width = 420; c.height = Math.round((420 * img.height) / img.width);
   const x = c.getContext('2d', { willReadFrequently: true });
   x.drawImage(img, 0, 0, c.width, c.height);
   const d = x.getImageData(0, 0, c.width, c.height).data, edges = [];
@@ -39,7 +39,7 @@ function face(p, dir, halfW) {
       const belly = 1 + 0.28 * Math.exp(-(((t - 0.72) / 0.2) ** 2));
       const z = 0.006 + zip * shoulder + seam * shoulder * (crown - crease) * belly;
       pos.push(dir * (((px - p.left) / (p.right - p.left)) * 2 - 1) * halfW, 1 - (2 * (e[2] - p.top)) / (p.bottom - p.top), dir * z);
-      uvs.push((px + 0.5) / p.w, 1 - (e[2] + 0.5) / p.h);
+      uvs.push((px + 0.5) / p.w, (e[2] + 0.5) / p.h);
     }
   }
   const n = COLS + 1;
@@ -86,13 +86,15 @@ const vertex = /* glsl */`
 varying vec2 vUv; varying vec3 vN, vP;
 void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=mat3(modelMatrix)*normal; gl_Position=projectionMatrix*viewMatrix*w; }`;
 
-export async function createPouch(frontImg, backImg, anisotropy) {
-  const mf = measure(frontImg), mb = measure(backImg);
+// The back is printed later, by setBack: the opening never shows it. Until then the front's own outline closes the pack, in plain foil.
+export function createPouch(frontImg, anisotropy) {
+  const mf = measure(frontImg), flip = (x) => mf.w - 1 - x;
+  const plain = { ...mf, edges: mf.edges.map(([l, r, y]) => [flip(r), flip(l), y]), left: flip(mf.right), right: flip(mf.left) };
   const halfW = (mf.right - mf.left) / (mf.bottom - mf.top);
   const shared = { rig: { value: new THREE.Vector2() }, glow: { value: new THREE.Color(1, 0.16, 0.12) } };
   const printed = (img) => {
     const map = new THREE.Texture(img);
-    Object.assign(map, { colorSpace: THREE.SRGBColorSpace, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy, needsUpdate: true });
+    Object.assign(map, { flipY: false, colorSpace: THREE.SRGBColorSpace, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy, needsUpdate: true });
     return new THREE.ShaderMaterial({
       uniforms: { map: { value: map }, ...shared }, vertexShader: vertex,
       fragmentShader: /* glsl */`
@@ -115,7 +117,15 @@ export async function createPouch(frontImg, backImg, anisotropy) {
     void main(){ vec3 n=normalize(vN)*(gl_FrontFacing?1.:-1.), v=normalize(cameraPosition-vP);
       gl_FragColor=vec4(vec3(.012)+glow*studio(reflect(-v,n))*.035,1.); }`,
   });
-  const gf = face(mf, 1, halfW), gb = face(mb, -1, halfW), group = new THREE.Group();
-  group.add(new THREE.Mesh(gf, printed(frontImg)), new THREE.Mesh(gb, printed(backImg)), new THREE.Mesh(rim(gf, gb), edge));
-  return { group, halfW, shared };
+  const gf = face(mf, 1, halfW), gb = face(plain, -1, halfW), group = new THREE.Group();
+  const back = new THREE.Mesh(gb, edge), side = new THREE.Mesh(rim(gf, gb), edge);
+  group.add(new THREE.Mesh(gf, printed(frontImg)), back, side);
+  return {
+    group, halfW, shared,
+    setBack(img) {
+      back.geometry.dispose(); side.geometry.dispose();
+      back.geometry = face(measure(img), -1, halfW); side.geometry = rim(gf, back.geometry); back.material = printed(img);
+      return back.material.uniforms.map.value;
+    },
+  };
 }
