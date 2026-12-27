@@ -46,7 +46,7 @@ GitHub Pages publishes **V3 and V11 only**, at the owner's request on 27 Decembe
 - [V11 — Fuel Your Potential](https://acoaria4.github.io/trayn-nutrition-prototypes/v11/), built from [`v11-c/`](v11-c/README.md).
 - [V3 — Slipstream](https://acoaria4.github.io/trayn-nutrition-prototypes/v3/). Its source still links to V2; `scripts/assemble-pages.mjs` points that link at the picker.
 
-To publish another version again, add its install, check and build steps to `.github/workflows/pages.yml`, copy its `dist` in `scripts/assemble-pages.mjs`, and add it to `index.html`, `scripts/verify-pages.mjs` and `scripts/smoke-pages.mjs`. The recipe that published V1–V6, V11 and the studies is in commit `e25173c`.
+To publish another version again, add its install, check and build steps to `.github/workflows/pages.yml`, copy its `dist` in `scripts/assemble-pages.mjs`, and add it to `index.html`, `scripts/verify-pages.mjs` and `scripts/smoke-pages.mjs`. The recipe that published V1–V6, V11 and the studies is in commit `89aa49a`.
 
 V6 is the YAAS-inspired study for WHEY, YEAST Protein and Radiance. See [local preview and verification instructions](v6/README.md).
 
