@@ -40,20 +40,15 @@ The sync is on `codex/sync-live-shopify-v3`. V1, V2, the version chooser and dep
 
 ## GitHub Pages collection
 
-GitHub Pages publishes V1–V6, V11, the retained opening studies and the three independent V5 proofs. The earlier Pages V4 (“The Work”) stays at `/v4/`; the current static V4 (“Your Daily Ritual”) is also available at `/v4-ritual/`. Their separate source directories preserve both experiences.
-
-V6 is the YAAS-inspired study for WHEY, YEAST Protein and Radiance. It uses the same source and product assets as the Sites release. See [local preview and verification instructions](v6/README.md).
+GitHub Pages publishes **V3 and V11 only**, at the owner's request on 27 December 2026. The other versions stay in this repository but are no longer built or served; their old addresses show the picker.
 
 - [Choose a version](https://acoaria4.github.io/trayn-nutrition-prototypes/)
-- [V1 — After Dark](https://acoaria4.github.io/trayn-nutrition-prototypes/v1/), restored from commit `80ce629`.
-- [V2 — Under Tension](https://acoaria4.github.io/trayn-nutrition-prototypes/v2/), preserved from commit `9d74a99`.
-- [V3 — Slipstream](https://acoaria4.github.io/trayn-nutrition-prototypes/v3/).
-- [V4 — The Work](https://acoaria4.github.io/trayn-nutrition-prototypes/v4/), the existing Pages experience.
-- [V4 — Your Daily Ritual](https://acoaria4.github.io/trayn-nutrition-prototypes/v4-ritual/), matching the current Sites V4.
-- [V5 — Original Slipstream A](https://acoaria4.github.io/trayn-nutrition-prototypes/v5/).
-- [V6 — Find Your TRAYN](https://acoaria4.github.io/trayn-nutrition-prototypes/v6/).
 - [V11 — Fuel Your Potential](https://acoaria4.github.io/trayn-nutrition-prototypes/v11/), built from [`v11-c/`](v11-c/README.md).
-- [Compare the three opening studies](https://acoaria4.github.io/trayn-nutrition-prototypes/v2/drafts/).
+- [V3 — Slipstream](https://acoaria4.github.io/trayn-nutrition-prototypes/v3/). Its source still links to V2; `scripts/assemble-pages.mjs` points that link at the picker.
+
+To publish another version again, add its install, check and build steps to `.github/workflows/pages.yml`, copy its `dist` in `scripts/assemble-pages.mjs`, and add it to `index.html`, `scripts/verify-pages.mjs` and `scripts/smoke-pages.mjs`. The recipe that published V1–V6, V11 and the studies is in commit `e25173c`.
+
+V6 is the YAAS-inspired study for WHEY, YEAST Protein and Radiance. See [local preview and verification instructions](v6/README.md).
 
 The studies remain in `v2/prototypes/openings/`. Each version retains its original README, documentation, dependencies, source, and assets. The recovery branch `codex/before-versioned-layout` preserves the repository before the migration.
 
@@ -80,6 +75,6 @@ npm --prefix v2 run test:hosting:static
 
 Preview each package with its matching `SITE_BASE_PATH` and `npm --prefix v1 run preview` or `npm --prefix v2 run preview`. The root chooser is authored HTML; there is no root npm package.
 
-`.github/workflows/pages.yml` is the complete build and test recipe. It builds V1–V4 with their existing toolchains, checks/builds the dependency-free V4 Ritual/V5/V6/V11 and proofs, then runs `scripts/assemble-pages.mjs` and `scripts/verify-pages.mjs`. The verifier checks the actual `/trayn-nutrition-prototypes/` path prefix. Pushes to `main` deploy through GitHub Actions. Generated output and local dependencies are ignored.
+`.github/workflows/pages.yml` is the complete build and test recipe. It checks and builds V3 and V11, then runs `scripts/assemble-pages.mjs` and `scripts/verify-pages.mjs`. The verifier checks the actual `/trayn-nutrition-prototypes/` path prefix. Pushes to `main` deploy through GitHub Actions. Generated output and local dependencies are ignored.
 
 The versioned sites preserve their product and concept disclosures. Design and packaging concepts are not for sale.

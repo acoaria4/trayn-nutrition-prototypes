@@ -1,5 +1,7 @@
 # User review and publication rules
 
+- **GitHub Pages publishes V3 and V11 only, 27 December 2026:** the user asked “Can we not deploy all versions in this repo? We can deploy v3 and v11 alone”, with the picker changed to match, and asked for the current V11 to be merged and deployed. This supersedes the 11 November instruction below to keep the V1–V4 and opening-study routes on Pages. The other versions stay in the repository. It does not change the Sites collection or Shopify, and it is not standing approval for later releases.
+
 - **GitHub Pages authorization, 11 November 2026:** the user requested “Please deploy on github pages too”. Publish the current collection there, preserving existing Pages V1–V4 and opening-study routes. The current Sites V4 is added at `/v4-ritual/` so the older Pages `/v4/` (“The Work”) is preserved. This authorization applies to this concrete deployment and does not change Shopify.
 
 - **Current authorization, 10 November 2026:** after reviewing V6, the user instructed “commit and push”, then “No you can publish”, and finally “We can commit everything and publish/deploy them”. This authorizes committing all current project work and publishing the current prototype versions and proofs together to the existing collection. It supersedes the earlier local-only restriction for this concrete release. Preserve earlier versions and source history; retain the collection's current audience and do not interpret this as standing approval for future releases or unrelated Shopify theme changes.

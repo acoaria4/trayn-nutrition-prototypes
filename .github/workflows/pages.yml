@@ -15,7 +15,7 @@ concurrency:
 jobs:
   pages:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     permissions:
       contents: read
       pages: write
@@ -29,67 +29,26 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: |
-            v1/package-lock.json
-            v2/package-lock.json
-            v3/package-lock.json
-            v4/package-lock.json
-            v2/prototypes/openings/package-lock.json
+          cache-dependency-path: v3/package-lock.json
       - name: Read Pages configuration
         id: pages
         uses: actions/configure-pages@v6
       - name: Install dependencies
+        run: npm ci --prefix v3
+      - name: Check the published versions
         run: |
-          npm ci --prefix v1
-          npm ci --prefix v2
-          npm ci --prefix v3
-          npm ci --prefix v4
-          npm ci --prefix v2/prototypes/openings
-      - name: Install browser test runtimes
-        working-directory: v4
-        run: npx playwright install --with-deps chromium webkit
-      - name: Check all versions
-        run: |
-          npm --prefix v1 run check
-          npm --prefix v1 test
-          npm --prefix v2 run check
-          npm --prefix v2 test
           npm --prefix v3 run check
           npm --prefix v3 test
-          npm --prefix v4 run check
-          npm --prefix v4 test
-          BROWSER=webkit npm --prefix v4 test
-          npm --prefix v4-ritual run check
-          npm --prefix v5 run check
-          npm --prefix v6 run check
           node --check v11-c/build-dist.mjs
           node --check scripts/assemble-pages.mjs
           node --check scripts/verify-pages.mjs
-      - name: Check current campaign and proof motion
-        run: |
-          node --test v5/tests/a-journey-motion.test.mjs v5/tests/a-artwork.test.mjs v5/tests/a-fire-material.test.mjs v5/tests/a-scene-art.test.mjs v5/tests/a-flame-shape.test.mjs
-          node --test v5/proof/tests/*.test.mjs
-          node --test v5/a-proof/tests/*.test.mjs
-          node --test v5/route-proof/tests/*.test.mjs
-          npm --prefix v6 test
-      - name: Build all versions
+      - name: Build the published versions
         env:
           PAGES_BASE: ${{ steps.pages.outputs.base_path }}
         run: |
-          SITE_BASE_PATH="${PAGES_BASE%/}/v1/" npm --prefix v1 run build
-          SITE_BASE_PATH="${PAGES_BASE%/}/v2/" npm --prefix v2 run build
-          SITE_BASE_PATH="${PAGES_BASE%/}/v2/" npm --prefix v2 run test:hosting:static
           SITE_BASE_PATH="${PAGES_BASE%/}/v3/" npm --prefix v3 run build
           SITE_BASE_PATH="${PAGES_BASE%/}/v3/" npm --prefix v3 run test:hosting:static
-          SITE_BASE_PATH="${PAGES_BASE%/}/v4/" npm --prefix v4 run build
-          SITE_BASE_PATH="${PAGES_BASE%/}/v4/" npm --prefix v4 run test:hosting:static
-          node v4-ritual/scripts/build.mjs
-          node v5/scripts/build.mjs
-          node v6/scripts/build.mjs
           node v11-c/build-dist.mjs
-          node v5/proof/scripts/build.mjs
-          node v5/a-proof/scripts/build.mjs
-          node v5/route-proof/scripts/build.mjs
       - name: Assemble and verify the Pages artifact
         env:
           PAGES_BASE: ${{ steps.pages.outputs.base_path }}
