@@ -53,6 +53,9 @@ STOPS = [('top', 'Pack'), ('protein', 'Protein'), ('flavour', 'Flavour'), ('qual
 PRE_JS = ' '.join(['./vendor/three.js'] + [f'./src/{n}.js' for n in ('glsl', 'label', 'scroll', 'dial', 'picture', 'world-pack', 'cut', 'pouch', 'strands', 'dust')])
 PRE_IMG = './assets/front.webp ./assets/foil.webp ./assets/sweep.webp'
 SHOP = 'https://traynnutrition.com/products/trayn-whey-rich-chocolate'
+# The public address. Link previews need full addresses, so change this when V11 moves to traynnutrition.com.
+SITE = 'https://acoaria4.github.io/trayn-nutrition-prototypes/v11/'
+TITLE = 'TRAYN Whey Protein, Belgian Chocolate 500 g'
 NE = '<svg class="arrow" aria-hidden="true" viewBox="0 0 16 16"><path d="M3.5 12.5 12 4M4 4h8v8"/></svg>'
 def head(level, lines, id_=''):
     spans = ' '.join(f'<span class="ln{" red" if red else ""}" data-t="{t}">{t}</span>' for t, red in lines)
@@ -63,8 +66,20 @@ page = f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>TRAYN WHEY, Belgian Chocolate</title>
+<title>{TITLE}</title>
 <meta name="description" content="Inside TRAYN Belgian Chocolate whey protein concentrate. 23&nbsp;g protein (dry basis) per heaped scoop, 0&nbsp;g added sugar. 500&nbsp;g, 15 servings.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TRAYN Nutrition">
+<meta property="og:locale" content="en_IN">
+<meta property="og:url" content="{SITE}">
+<meta property="og:title" content="{TITLE}">
+<meta property="og:description" content="23 g protein (dry basis) per heaped scoop. 0 g added sugar. Go inside one scoop.">
+<meta property="og:image" content="{SITE}assets/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TRAYN WHEY pouch, Belgian Chocolate, with the words Fuel your potential.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#090909">
 <link rel="icon" href="./assets/favicon.png" type="image/png">
 <link rel="preload" href="./assets/fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin>

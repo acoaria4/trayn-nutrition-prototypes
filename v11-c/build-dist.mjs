@@ -9,7 +9,7 @@ const html = (await readFile(join(root, 'index.html'), 'utf8')).replace(/[ \t]*<
 assert.ok(!/class="draft"|to add/i.test(html), 'The page still has unfinished text');
 
 // Follow every reference from the page, its styles and its modules. The names that main.js puts together are listed by hand.
-const files = new Set(['vendor/three.js', 'vendor/THREE-LICENSE.txt', 'assets/fonts/Barlow-Condensed-OFL.txt', 'assets/fonts/Manrope-OFL.txt',
+const files = new Set(['vendor/three.js', 'vendor/THREE-LICENSE.txt', 'assets/fonts/Barlow-Condensed-OFL.txt', 'assets/fonts/Manrope-OFL.txt', 'assets/share.jpg',
   ...['front', 'back', 'foil', 'sweep', 'mark-height'].map((n) => `assets/${n}.webp`)]), queue = [];
 const add = (from, ref) => { const p = relative(root, resolve(root, dirname(from), ref.split(/[?#]/)[0])).split(sep).join('/'); assert.ok(!p.startsWith('..'), `Outside the page: ${ref}`); if (!files.has(p)) { files.add(p); queue.push(p); } };
 for (const [, ref] of html.matchAll(/(?:src|href)="(\.\/[^"]+)"/g)) add('index.html', ref);

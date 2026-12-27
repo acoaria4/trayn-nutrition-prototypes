@@ -19,5 +19,9 @@ for(const file of await filesWithin(root)){
  for(const ref of refs){const url=new URL(ref.replaceAll('&amp;','&'),`${origin}${base}/${relative(root,file).split(sep).join('/')}`);if(url.origin!==origin)continue;assert.ok(url.pathname.startsWith(`${base}/`),`Escaped Pages prefix: ${ref}`);const path=resolve(root,'.'+decodeURIComponent(url.pathname.slice(base.length)));assert.ok(path===root||path.startsWith(root+sep));let info;try{info=await stat(path);if(info.isDirectory())info=await stat(resolve(path,'index.html'));}catch{assert.fail(`${relative(root,file)} → missing ${ref}`);}assert.ok(info.isFile());checked++;}
 }
 for(const path of ['v11/src/main.js','v11/src/world-pack.js','v11/src/world-chain.js','v11/src/world-bar.js','v11/src/world-nought.js','v11/src/cut.js','v11/vendor/three.js','v11/assets/sweep.webp','v11/assets/mark-height.webp'])assert.ok((await stat(resolve(root,path))).size>0);
+const v11=await readFile(resolve(root,'v11/index.html'),'utf8'),shared=v11.match(/property="og:image" content="([^"]+)"/)?.[1];
+assert.equal(shared,`${origin}${base}/v11/assets/share.jpg`,'V11 link preview must name its published picture');
+const picture=(await stat(resolve(root,'v11/assets/share.jpg'))).size;assert.ok(picture>0&&picture<300_000,'V11 share picture must stay under 300 KB');
+assert.match(v11,/<meta name="robots" content="noindex, nofollow">/,'V11 stays hidden from search until the owner promotes it');
 assert.ok(!/class="draft"|to add/i.test(await readFile(resolve(root,'v11/index.html'),'utf8')),'V11 still has unfinished text');
 console.log(`PASS: the picker, V3, V11 and ${checked} local HTML/CSS references under ${base||'/'}.`);

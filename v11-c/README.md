@@ -62,6 +62,14 @@ the corrected copy arrives, put it in `assets/` and name it in `pdf`; the link t
 **The separate lab test results are still to come.** Until `lab_tests` is filled in from that report, the sheet shows a pink
 "To add" line for review. `build-dist.mjs` leaves it out of the published page and stops if any other "To add" remains.
 
+## Sharing and search
+
+- `SITE` in `build-page.py` is the public address; the link preview (title, text and `assets/share.jpg`) is built from it.
+- `assets/share.jpg` is the opening at 1200 x 630 (`?beat=0`) without the menu, dial and small text. Take it again if the opening changes.
+- **Hidden from search on purpose.** The owner will make V11 the main site once the lab results arrive (27 December 2026). At that point: change
+  `SITE`, remove `noindex` and its check in `scripts/verify-pages.mjs`, add the canonical address, add product details using the store's real
+  price and stock, and name the product beside the headline.
+
 ## Publishing
 
 `node build-dist.mjs` writes `dist/` with only the files the page loads. The GitHub Pages workflow runs it on every push to `main`
