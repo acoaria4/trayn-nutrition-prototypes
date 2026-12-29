@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "v11",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["v11-c/preview.mjs"],
+      "port": 4191
+    }
+  ]
+}

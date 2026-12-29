@@ -30,6 +30,16 @@ Version **13** replaces the live brush-like raster surface with procedural gas m
 
 Version **14** removes the liquid-like tube and uses upward-burning flame plumes, hot cores and rising embers. The curved route positions ignition groups; complete plume bounds clear the copy. SVG and short-screen/still artwork also use flames. All 21 tests passed, with desktop/phone browser review and all 181 protected files preserved. [Fire implementation, asset and captures](v5/COMBUSTION.md).
 
+## Versions and releases
+
+This repository is where TRAYN sites are designed and built. A finished Shopify theme is promoted to **[trayn-nutrition-releases](https://github.com/acoaria4/trayn-nutrition-releases)** (private, formerly `traynnutrition-website`) and goes to the store from there. The full steps are in that repository's README.
+
+- Both repositories share one version number and branch name, such as `2.3-releaseWorkflow`. `VERSION` holds the current number.
+- `node scripts/new-version.mjs shortName` starts the next version, 0.1 above the highest number used in either repository.
+- `node scripts/promote-theme.mjs v3/shopify` copies the committed theme to the releases repository, on the branch of the same name.
+
+The store currently runs Storefront 1.6, theme `194779283744`, which is `v3/shopify/` as of commit `a0a32d2`.
+
 ## Current Shopify source
 
 The authoritative storefront theme is **[`v3/shopify/`](v3/shopify/README.md)**, synchronized from published theme **192621379872 — TRAYN V3 — Silver Identity** on 23 October 2026. All 59 native theme files, including editor settings and templates, were downloaded and compared. See the [sync record](v3/shopify/docs/REPO_SYNC_2026_10_23.md) and [SEO audit](v3/shopify/docs/SEO_AUDIT_2026_10_23.md).
