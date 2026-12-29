@@ -32,19 +32,18 @@ Version **14** removes the liquid-like tube and uses upward-burning flame plumes
 
 ## Versions and releases
 
-This repository is where TRAYN sites are designed and built. A finished Shopify theme is promoted to **[trayn-nutrition-releases](https://github.com/acoaria4/trayn-nutrition-releases)** (private, formerly `traynnutrition-website`) and goes to the store from there. The full steps are in that repository's README.
+This repository is where TRAYN sites are designed. The chosen design is built as a Shopify theme in **[trayn-nutrition-releases](https://github.com/acoaria4/trayn-nutrition-releases)** (private, formerly `traynnutrition-website`), and goes to the store from there. The full steps are in that repository's README.
 
-- Both repositories share one version number and branch name, such as `2.3-releaseWorkflow`. `VERSION` holds the current number.
-- `node scripts/new-version.mjs shortName` starts the next version, 0.1 above the highest number used in either repository.
-- `node scripts/promote-theme.mjs v3/shopify` copies the committed theme to the releases repository, on the branch of the same name.
+- Both repositories share one version number and branch name, such as `2.4.0-v11-storefront`. `VERSION` holds the current number.
+- `node scripts/new-version.mjs short-name` starts the next version in both repositories, 0.0.1 above the highest number used in either. Add `--bigger` for a 0.1 step.
 
-The store currently runs Storefront 1.6, theme `194779283744`, which is `v3/shopify/` as of commit `a0a32d2`.
+The store currently runs Storefront 1.6, theme `194779283744`, which is `v3/shopify/` as of commit `a0a32d2`. That folder is kept as the record of it. **Make theme changes in trayn-nutrition-releases, not here**; version 2.4.0 there is V11 as the store's theme.
 
 ## Current Shopify source
 
-The authoritative storefront theme is **[`v3/shopify/`](v3/shopify/README.md)**, synchronized from published theme **192621379872 — TRAYN V3 — Silver Identity** on 23 October 2026. All 59 native theme files, including editor settings and templates, were downloaded and compared. See the [sync record](v3/shopify/docs/REPO_SYNC_2026_10_23.md) and [SEO audit](v3/shopify/docs/SEO_AUDIT_2026_10_23.md).
+Until 2.4.0, the authoritative storefront theme was **[`v3/shopify/`](v3/shopify/README.md)**, synchronized from published theme **192621379872 — TRAYN V3 — Silver Identity** on 23 October 2026. All 59 native theme files, including editor settings and templates, were downloaded and compared. See the [sync record](v3/shopify/docs/REPO_SYNC_2026_10_23.md) and [SEO audit](v3/shopify/docs/SEO_AUDIT_2026_10_23.md).
 
-`v3/` is a separate static concept showcase; it does not contain the live Shopify catalogue or checkout. Use `v3/shopify/` for future changes to [traynnutrition.com](https://traynnutrition.com/). No `v2/shopify/` folder was found in the available repository history. Do not use the older `traynnutrition-website-v2` project or its `new_website_3` concept as this storefront's baseline.
+`v3/` is a separate static concept showcase; it does not contain the live Shopify catalogue or checkout. No `v2/shopify/` folder was found in the available repository history. Do not use the older `traynnutrition-website-v2` project or its `new_website_3` concept as this storefront's baseline.
 
 The sync is commit `ee1fc3a`, now part of `main`. V1, V2, the version chooser and deployment workflow were left untouched. The sync itself did not update any public deployment. Product records, media, availability and policies remain managed in Shopify separately from theme source. Audit fixes have not started.
 

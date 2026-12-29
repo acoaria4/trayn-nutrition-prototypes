@@ -1,6 +1,7 @@
 # TRAYN V11: Inside one scoop
 
 A scroll-driven story for TRAYN WHEY, Belgian Chocolate. Published at https://acoaria4.github.io/trayn-nutrition-prototypes/v11/
+Its Shopify theme is built separately, in trayn-nutrition-releases.
 
     node preview.mjs          http://127.0.0.1:4191/
     node preview.mjs phone    also prints an address for a phone on the same Wi-Fi
