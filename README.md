@@ -37,7 +37,7 @@ This repository is where TRAYN sites are designed. The chosen design is built as
 - Both repositories share one version number and branch name, such as `2.4.0-v11-storefront`. `VERSION` holds the current number.
 - `node scripts/new-version.mjs short-name` starts the next version in both repositories, 0.0.1 above the highest number used in either. Add `--bigger` for a 0.1 step.
 
-The store has run version 2.4.0, V11 as theme `195334504736`, since 29 December 2026. The theme before it, Storefront 1.6 (`194779283744`), is `v3/shopify/` as of commit `a0a32d2`; that folder is kept as the record of it. **Make theme changes in trayn-nutrition-releases, not here.** `RELEASES.md` there lists every release and the theme to roll back to.
+The store has run V11 since 29 December 2026, now version 2.4.1 as theme `195341189408`. The theme before it, Storefront 1.6 (`194779283744`), is `v3/shopify/` as of commit `a0a32d2`; that folder is kept as the record of it. **Make theme changes in trayn-nutrition-releases, not here.** `RELEASES.md` there lists every release and the theme to roll back to.
 
 ## Earlier Shopify source
 
